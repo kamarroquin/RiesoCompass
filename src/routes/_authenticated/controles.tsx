@@ -21,7 +21,7 @@ const num = (v: unknown) => (v === "" || v == null || !Number.isFinite(Number(v)
 const sel = "h-9 max-w-48 rounded border bg-card px-2 text-sm";
 
 export const Route = createFileRoute("/_authenticated/controles")({
-  head: () => ({ meta: [{ title: "Controles — Riesgo Operacional" }, { name: "description", content: "Catálogo de controles, su calificación y los riesgos que los usan." }, { property: "og:title", content: "Controles" }, { property: "og:description", content: "Catálogo de controles, su calificación y los riesgos que los usan." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Controles — PRISMA Risk CHN" }, { name: "description", content: "Catálogo de controles, su calificación y los riesgos que los usan." }, { property: "og:title", content: "Controles" }, { property: "og:description", content: "Catálogo de controles, su calificación y los riesgos que los usan." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   validateSearch: (s: Record<string, unknown>): Search => ({ company: str(s["company"]), unit: str(s["unit"]), active: str(s["active"]), min: num(s["min"]), max: num(s["max"]), q: str(s["q"]), saved: s["saved"] === true || s["saved"] === "true" ? true : undefined }),
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);

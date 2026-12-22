@@ -7,6 +7,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { PendingEvidence, useUploading } from "@/components/evidence/Evidence";
+import { newId } from "@/lib/evidence";
 import { useI18n } from "@/lib/i18n";
 import { eventDraftsQuery, meQuery, refQuery, risksQuery, type RefData } from "@/lib/queries";
 import type { Json, Tables } from "@/integrations/supabase/types";
@@ -45,6 +47,7 @@ function readDraft(d: Draft | undefined) {
     effects: Object.fromEntries(EFFECT_KEYS.flatMap((k) => (typeof eff[k] === "string" ? [[k, eff[k]]] : []))) as Partial<Record<EffectKey, string>>,
     choice: (choice === "own" || choice === "other" || choice === "unknown" ? choice : "") as ProcedureChoice,
     processId: text(data["processId"]),
+    batch: text(data["batch"]),
   };
 }
 
@@ -98,6 +101,9 @@ export function ReportForm({ onDone, riskId, draft }: { onDone: () => void; risk
   const [processId, setProcessId] = useState(saved.processId);
   const [procQ, setProcQ] = useState("");
   const [busy, setBusy] = useState(false);
+  // The files wait under this id until the report is sent; a saved draft keeps it.
+  const [batch] = useState(() => saved.batch || newId());
+  const uploading = useUploading();
   const labels = catalogLabels(ref, t("noUnit"));
 
   // The reporter's own procedures: those of their department, and those of their management unit that have no department.
@@ -124,7 +130,7 @@ export function ReportForm({ onDone, riskId, draft }: { onDone: () => void; risk
       ...(f.date ? { occurred_on: f.date } : { date_known: false }),
       category_id: f.category || null, event_type_id: f.etype || null, area_id: f.area || null,
       process_id: choice === "unknown" ? null : processId, process_unknown: choice === "unknown",
-      risk_id: me.isStaff ? (f.risk || null) : null,
+      risk_id: me.isStaff ? (f.risk || null) : null, evidence_batch: batch,
     });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -139,7 +145,7 @@ export function ReportForm({ onDone, riskId, draft }: { onDone: () => void; risk
   async function keep() {
     if (!f.description.trim() && !f.occurrence && Object.keys(filledEffects(effects)).length === 0) { toast.error(t("draftEmpty")); return; }
     setBusy(true);
-    const data = { f: { ...f, description: f.description.slice(0, 2000) }, effects: filledEffects(effects), choice, processId } as unknown as NonNullable<Json>;
+    const data = { f: { ...f, description: f.description.slice(0, 2000) }, effects: filledEffects(effects), choice, processId, batch } as unknown as NonNullable<Json>;
     const { error } = draft
       ? await supabase.from("event_drafts").update({ data, updated_at: new Date().toISOString() }).eq("id", draft.id)
       : await supabase.from("event_drafts").insert({ data, risk_id: riskId ?? null });
@@ -243,9 +249,10 @@ export function ReportForm({ onDone, riskId, draft }: { onDone: () => void; risk
               </select>
             </div>
           )}
+          <div className="md:col-span-3"><PendingEvidence target={{ kind: "batch", id: batch, purpose: "general" }} title={`${t("evidences")} ${t("optional")}`} /></div>
           <div className="flex gap-2 md:col-span-3">
-            <Button type="submit" disabled={busy}>{t("reportEvent")}</Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => void keep()}>{t("saveNoSend")}</Button>
+            <Button type="submit" disabled={busy || uploading}>{t("reportEvent")}</Button>
+            <Button type="button" variant="outline" disabled={busy || uploading} onClick={() => void keep()}>{t("saveNoSend")}</Button>
             <Button type="button" variant="ghost" onClick={onDone}>{t("cancel")}</Button>
           </div>
         </form>

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EvidenceButton } from "@/components/evidence/Evidence";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { eventsQuery, meQuery, refQuery, risksQuery } from "@/lib/queries";
 import { EventDrafts, Level3Select, ReportForm } from "@/components/events/ReportForm";
@@ -20,7 +21,7 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 const sel = "h-9 w-full rounded border bg-card px-2 text-sm";
 
 export const Route = createFileRoute("/_authenticated/eventos")({
-  head: () => ({ meta: [{ title: "Eventos — Riesgo Operacional" }, { name: "description", content: "Registro de eventos reportados y su revisión." }, { property: "og:title", content: "Eventos" }, { property: "og:description", content: "Registro de eventos reportados y su revisión." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Eventos — PRISMA Risk CHN" }, { name: "description", content: "Registro de eventos reportados y su revisión." }, { property: "og:title", content: "Eventos" }, { property: "og:description", content: "Registro de eventos reportados y su revisión." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   validateSearch: (s: Record<string, unknown>): Search => ({ focus: str(s["focus"]), pending: s["pending"] === true || s["pending"] === "true" ? true : undefined, area: str(s["area"]), type: str(s["type"]), assigned: str(s["assigned"]) }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(eventsQuery), context.queryClient.ensureQueryData(refQuery), context.queryClient.ensureQueryData(risksQuery)]),
   errorComponent: ({ error }: ErrorComponentProps) => <p className="text-destructive">{error instanceof Error ? error.message : "Error"}</p>,
@@ -122,6 +123,7 @@ function Events() {
                     <span className="block">{e.description}</span>
                     {effectsOf(e).map((x) => <span key={x} className="mt-1 block text-xs text-muted-foreground">{x}</span>)}
                     {procName(e) && <span className="mt-1 block text-xs text-muted-foreground">{t("relatedProcedure")}: {procName(e)}</span>}
+                    <span className="mt-2 block"><EvidenceButton kind="event" id={e.id} name={t("eventWord")} size="sm" canAttach={me.isStaff || (e.reported_by === me.id && !e.reviewed_at)} /></span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">{money(Number(e.loss_amount))}</td>
                   <td className="px-3 py-2">{typeName(e.category_id)}{e.event_type_id && <span className="mt-1 block text-xs text-muted-foreground">{codeName(eventTypePath(ref, e.event_type_id).l3)}</span>}</td>

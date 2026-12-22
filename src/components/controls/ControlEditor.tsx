@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { PendingEvidence, useUploading } from "@/components/evidence/Evidence";
+import { ControlMovements } from "@/components/evidence/ControlMovements";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { risksQuery, type CatalogControl } from "@/lib/queries";
 import { asRating, controlCoverage, EMPTY_RATING, type ControlRating, type ScaleSet } from "@/lib/scoring";
@@ -32,7 +34,7 @@ export function controlError(message: string, t: (k: TKey) => string): string {
   if (message.startsWith("taken by ")) return `${t("takenBy")} ${message.slice(9)}`;
   const known: Record<string, TKey> = {
     "change reason required": "reasonRequired", "control is used by other risks": "controlUsedElsewhere", "control name required": "controlNameRequired",
-    "control code already used": "controlCodeUsed", "rate at least one impact dimension": "rateOneImpact",
+    "control code already used": "controlCodeUsed", "evidence required": "evRequired", "rate at least one impact dimension": "rateOneImpact",
   };
   const key = known[message];
   return key ? t(key) : message;
@@ -127,6 +129,7 @@ export function ControlDialog({ control, initial, onLocalSave, onClose, scale, u
   const qc = useQueryClient();
   const [draft, setDraft] = useState(initial);
   const [reason, setReason] = useState("");
+  const uploading = useUploading();
   const [busy, setBusy] = useState(false);
   const { data: risks } = useQuery({ ...risksQuery, enabled: !!control });
   const linked = control ? (risks ?? []).filter((r) => r.controls.some((c) => c.id === control.id)) : [];
@@ -176,10 +179,12 @@ export function ControlDialog({ control, initial, onLocalSave, onClose, scale, u
             <Textarea id="ctl-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
           </div>
         )}
+        {canEdit && control && !onLocalSave && <PendingEvidence target={{ kind: "control", id: control.id, purpose: "change" }} movement="control_change" />}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>{t("cancel")}</Button>
-          {canEdit && <Button disabled={busy} onClick={save}>{onLocalSave ? t("add") : t("saveChanges")}</Button>}
+          {canEdit && <Button disabled={busy || uploading} onClick={save}>{onLocalSave ? t("add") : t("saveChanges")}</Button>}
         </DialogFooter>
+        {control && !onLocalSave && <ControlMovements controlId={control.id} />}
       </DialogContent>
     </Dialog>
   );

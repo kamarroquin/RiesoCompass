@@ -1,7 +1,9 @@
+import { readParams } from "./outsourcing";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { parseScale, type ScaleSet } from "./scoring";
+import { parseEvidenceConfig, type EvidenceItem } from "./evidence";
 
 function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
@@ -40,7 +42,7 @@ export const meQuery = queryOptions({
 });
 
 /** Reads every row of a list that can pass the 1,000-row response cap. */
-async function allRows<T>(page: (from: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+export async function allRows<T>(page: (from: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const rows: T[] = [];
   for (;;) {
     const p = must(await page(rows.length)) ?? [];
@@ -86,6 +88,81 @@ async function fetchRef() {
 /** The organization's catalogs: companies with their scale sets, management units, departments (areas), procedures (processes), types, factors and lines. */
 export type RefData = Awaited<ReturnType<typeof fetchRef>>;
 export const refQuery = queryOptions({ queryKey: ["ref"], queryFn: fetchRef });
+
+/** The BDD RO code catalogs, loaded only where they are used. */
+export const roCatalogQuery = queryOptions({
+  queryKey: ["ro", "catalog"],
+  queryFn: () => allRows((from) => supabase.from("ro_catalog").select("id, kind, code, label, parent_code, active").order("kind").order("code").range(from, from + 999)),
+});
+export const evidenceConfigQuery = queryOptions({
+  queryKey: ["evidence", "config"],
+  queryFn: async () => parseEvidenceConfig(must(await supabase.rpc("evidence_config"))),
+});
+const EVIDENCE_COLUMN = { risk: "risk_id", control: "control_id", plan: "plan_id", event: "event_id", ro_item: "ro_item_id", ro_plan: "ro_plan_id", tp: "tp_evaluation_id" } as const;
+/** The evidence of one record the user may see, their own unsent files included. "batch": the files of an event report not sent yet. */
+export const evidenceQuery = (kind: keyof typeof EVIDENCE_COLUMN | "batch", id: string) => queryOptions({
+  queryKey: ["evidence", kind, id],
+  queryFn: async (): Promise<EvidenceItem[]> => {
+    if (kind === "batch") {
+      const files = must(await supabase.from("evidence_files").select("*").eq("batch", id).in("status", ["ready", "quarantine"]).order("created_at")) ?? [];
+      return files.map((file) => ({ id: file.id, file, purpose: "general", pending: true, created_at: file.created_at, risk_id: null, control_id: null, plan_id: null, event_id: null, risk_change_id: null, control_movement_id: null, plan_update_id: null, plan_step_id: null, ro_item_id: null, ro_plan_id: null, tp_evaluation_id: null }));
+    }
+    const rows = must(await supabase.from("evidence_links").select("*, evidence_files(*)").eq(EVIDENCE_COLUMN[kind], id).order("created_at")) ?? [];
+    return rows.flatMap(({ evidence_files, evidence_id: _, ...x }) => (evidence_files && !["pending", "rejected", "discarded"].includes(evidence_files.status) ? [{ ...x, file: evidence_files }] : []));
+  },
+});
+export const controlMovementsQuery = (id: string) => queryOptions({
+  queryKey: ["evidence", "movements", id],
+  queryFn: async () => must(await supabase.from("control_movements").select("*").eq("control_id", id).order("created_at", { ascending: false }).limit(200)) ?? [],
+});
+export const roReportsQuery = queryOptions({
+  queryKey: ["ro", "reports"],
+  queryFn: () => allRows((from) => supabase.from("ro_reports").select("*, ro_items(declaration, review)").order("period", { ascending: false }).order("user_name").order("id").range(from, from + 999)),
+});
+export const roPeriodsQuery = queryOptions({ queryKey: ["ro", "periods"], queryFn: async () => must(await supabase.from("ro_periods").select("*").order("period", { ascending: false })) ?? [] });
+/** One report with everything it holds. Null when it does not exist or the user may not read it. */
+export const roReportQuery = (id: string) => queryOptions({
+  queryKey: ["ro", "report", id],
+  queryFn: async () => {
+    const [r, items, plans, log] = await Promise.all([
+      supabase.from("ro_reports").select("*").eq("id", id).maybeSingle(),
+      allRows((from) => supabase.from("ro_items").select("*").eq("report_id", id).order("id").range(from, from + 499)),
+      supabase.from("ro_report_plans").select("*").eq("report_id", id).order("id"),
+      supabase.from("ro_report_log").select("*").eq("report_id", id).order("id", { ascending: false }).limit(300),
+    ]);
+    const report = must(r);
+    return report ? { report, items, plans: must(plans) ?? [], log: must(log) ?? [] } : null;
+  },
+});
+/** The event database (BDD RO), complete: RLS gives Risk staff the whole organization and everyone else only what they reported. */
+export const roRecordsQuery = queryOptions({
+  queryKey: ["ro", "records"],
+  queryFn: () => allRows((from) => supabase.from("ro_records").select("*").order("period", { ascending: false }).order("code").order("id").range(from, from + 999)),
+});
+/** Outsourced services: every evaluation the user may read (RLS), newest first. */
+export const tpEvaluationsQuery = queryOptions({
+  queryKey: ["tp", "evaluations"],
+  queryFn: () => allRows((from) => supabase.from("tp_evaluations").select("*").order("created_at", { ascending: false }).order("id").range(from, from + 499)),
+});
+/** Every version of the methodology's parameters, the current one first. */
+export const tpParamsQuery = queryOptions({
+  queryKey: ["tp", "params"],
+  queryFn: async () => (must(await supabase.from("tp_params").select("*").order("version", { ascending: false })) ?? []).map((x) => ({ ...x, data: readParams(x.data) })),
+});
+export const tpProvidersQuery = queryOptions({ queryKey: ["tp", "providers"], queryFn: () => allRows((from) => supabase.from("tp_providers").select("id, name").order("name").order("id").range(from, from + 999)) });
+export const tpLogQuery = (id: string) => queryOptions({
+  queryKey: ["tp", "log", id],
+  queryFn: () => allRows((from) => supabase.from("tp_log").select("*").eq("evaluation_id", id).order("id", { ascending: false }).range(from, from + 499)),
+});
+export const roProblemsQuery = (id: string, stage: "submit" | "approve") => queryOptions({
+  queryKey: ["ro", "problems", id, stage],
+  queryFn: async () => must(await supabase.rpc("ro_problems", { p_report: id, p_stage: stage })) ?? [],
+});
+export const roReportingUnitsQuery = queryOptions({ queryKey: ["ro", "units"], queryFn: async () => must(await supabase.from("ro_reporting_units").select("user_id, management_unit_id")) ?? [] });
+export const roLineMapQuery = queryOptions({
+  queryKey: ["ro", "lines"],
+  queryFn: async () => must(await supabase.from("ro_business_line_map").select("business_line_id, code, auto")) ?? [],
+});
 
 // A risk's controls come through the risk_controls links: one catalog control can be linked to several risks.
 // Each control carries the coverage saved on that link (cdc_f_saved / cdc_i_saved), which scoring uses instead of the calculated one.
@@ -174,7 +251,8 @@ export const eventQuery = (id: string) =>
     },
   });
 
-const planSelect = "*, risks(id, code, risk, area_id), action_plan_updates(*), action_plan_steps(*)";
+// The risk is named by its key: ro_plan_links gives a second way from plans to risks.
+const planSelect = "*, risks!action_plans_risk_id_fkey(id, code, risk, area_id), action_plan_updates(*), action_plan_steps(*), ro_plan_links(risk_id, risks(id, code))";
 const plansPage = async (from: number) =>
   must(await supabase.from("action_plans").select(planSelect).order("due_date").order("id").range(from, from + 999)) ?? [];
 
@@ -195,7 +273,12 @@ export const plansQuery = queryOptions({
 export const riskPlansQuery = (riskId: string) =>
   queryOptions({
     queryKey: ["plans", riskId],
-    queryFn: async () => must(await supabase.from("action_plans").select(planSelect).eq("risk_id", riskId).order("due_date").order("id")) ?? [],
+    queryFn: async () => {
+      // Its own plans and those of other risks that also serve it.
+      const linked = must(await supabase.from("ro_plan_links").select("plan_id").eq("risk_id", riskId)) ?? [];
+      const own = `risk_id.eq.${riskId}`;
+      return must(await supabase.from("action_plans").select(planSelect).or(linked.length ? `${own},id.in.(${linked.map((l) => l.plan_id).join(",")})` : own).order("due_date").order("id")) ?? [];
+    },
   });
 
 /** The admin's choices for names of the bank's matrix that are not in the catalogs, remembered between imports. */

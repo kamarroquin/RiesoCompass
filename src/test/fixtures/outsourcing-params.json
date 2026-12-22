@@ -1,0 +1,399 @@
+{
+ "variables": [
+  {
+   "key": "impacto_al_cliente",
+   "name": "Impacto al cliente",
+   "weight": 0.1,
+   "criteria": [
+    "Sin afectación al cliente.",
+    "Inconvenientes menores sin impedir el servicio.",
+    "Retrasos o limitaciones a un grupo de clientes.",
+    "Interrupción importante para numerosos clientes.",
+    "Imposibilidad generalizada de acceder a servicios esenciales."
+   ]
+  },
+  {
+   "key": "impacto_regulatorio",
+   "name": "Impacto regulatorio",
+   "weight": 0.09,
+   "criteria": [
+    "Sin exposición a incumplimiento regulatorio.",
+    "Desviación menor corregible sin consecuencias significativas.",
+    "Posibles observaciones o requerimientos del supervisor.",
+    "Incumplimiento sujeto a medidas correctivas o sanciones.",
+    "Incumplimiento grave, sanción significativa o restricción operativa."
+   ]
+  },
+  {
+   "key": "impacto_financiero",
+   "name": "Impacto financiero",
+   "weight": 0.07,
+   "criteria": [
+    "Impacto económico nivel 1 según manual RO.",
+    "Impacto económico nivel 2 según manual RO.",
+    "Impacto económico nivel 3 según manual RO.",
+    "Impacto económico nivel 4 según manual RO.",
+    "Impacto económico nivel 5 según manual RO."
+   ]
+  },
+  {
+   "key": "impacto_operativo",
+   "name": "Impacto operativo",
+   "weight": 0.08,
+   "criteria": [
+    "Sin afectación a las operaciones.",
+    "Inconveniente menor atendible con actividades habituales.",
+    "Interrupción parcial que requiere operación alterna.",
+    "Interrupción importante con alternativa limitada.",
+    "Paralización de operaciones relevantes sin alternativa inmediata."
+   ]
+  },
+  {
+   "key": "impacto_reputacional",
+   "name": "Impacto reputacional",
+   "weight": 0.06,
+   "criteria": [
+    "Sin afectación reputacional identificable.",
+    "Inconformidades aisladas de alcance limitado.",
+    "Reclamos recurrentes o exposición pública limitada.",
+    "Exposición pública significativa y deterioro de confianza.",
+    "Crisis reputacional amplia con afectación significativa de confianza."
+   ]
+  },
+  {
+   "key": "acceso_a_informacion_confidencial",
+   "name": "Acceso a información confidencial",
+   "weight": 0.07,
+   "criteria": [
+    "Sin acceso o solo información pública.",
+    "Información interna de baja sensibilidad.",
+    "Información confidencial de alcance limitado.",
+    "Información confidencial operativa, comercial, financiera o estratégica relevante.",
+    "Información restringida o altamente sensible con consecuencias graves por uso indebido."
+   ]
+  },
+  {
+   "key": "acceso_a_datos_personales",
+   "name": "Acceso a datos personales",
+   "weight": 0.07,
+   "criteria": [
+    "Sin acceso ni tratamiento de datos personales.",
+    "Datos personales básicos de un grupo reducido.",
+    "Tratamiento recurrente de alcance limitado.",
+    "Volumen significativo o datos de elevada sensibilidad.",
+    "Tratamiento extensivo de datos sensibles, biométricos o financieros con consecuencias graves."
+   ]
+  },
+  {
+   "key": "acceso_a_infraestructura_tecnologica",
+   "name": "Acceso a infraestructura tecnológica",
+   "weight": 0.08,
+   "criteria": [
+    "Sin acceso a infraestructura institucional.",
+    "Acceso a recursos aislados de baja relevancia.",
+    "Acceso limitado a sistemas o infraestructura.",
+    "Acceso privilegiado o intervención en infraestructura relevante.",
+    "Administración o control de sistemas críticos o infraestructura central."
+   ]
+  },
+  {
+   "key": "dependencia_del_proveedor",
+   "name": "Dependencia del proveedor",
+   "weight": 0.06,
+   "criteria": [
+    "Sin dependencia operativa relevante.",
+    "Dependencia menor atendible internamente.",
+    "Dependencia parcial con capacidades alternativas.",
+    "Dependencia elevada de recursos o conocimientos específicos.",
+    "Dependencia prácticamente total sin alternativas inmediatas suficientes."
+   ]
+  },
+  {
+   "key": "riesgo_de_concentracion",
+   "name": "Riesgo de concentración",
+   "weight": 0.05,
+   "criteria": [
+    "Sin concentración relevante.",
+    "Concentración limitada en servicios de baja relevancia.",
+    "Concentración de varios servicios o recursos relevantes.",
+    "Concentración elevada en proveedor, infraestructura o subcontratistas.",
+    "Punto único de falla que compromete múltiples operaciones relevantes."
+   ]
+  },
+  {
+   "key": "sustitucion_del_proveedor",
+   "name": "Sustitución del proveedor",
+   "weight": 0.05,
+   "criteria": [
+    "Sustitución sencilla o inmediata con varias alternativas.",
+    "Sustitución factible con esfuerzos y costos menores.",
+    "Requiere planificación, recursos y transición.",
+    "Esfuerzo, costos o plazos considerables; alternativas limitadas.",
+    "Sin alternativa viable a corto plazo o exige transformación significativa."
+   ]
+  },
+  {
+   "key": "soporte_a_procesos_criticos",
+   "name": "Soporte a procesos críticos",
+   "weight": 0.08,
+   "criteria": [
+    "Sin participación en procesos críticos del BIA.",
+    "Soporte indirecto a procesos críticos.",
+    "Soporte directo con mecanismos alternos suficientes.",
+    "Indisponibilidad compromete tiempos de recuperación.",
+    "Indispensable para ejecutar o recuperar procesos críticos sin alternativas suficientes."
+   ]
+  },
+  {
+   "key": "participacion_en_servicios_esenciales",
+   "name": "Participación en servicios esenciales",
+   "weight": 0.08,
+   "criteria": [
+    "No participa en servicios esenciales.",
+    "Soporte complementario.",
+    "Participación directa con alternativas temporales.",
+    "Indisponibilidad limita significativamente el servicio esencial.",
+    "Indisponibilidad impide prestar uno o varios servicios esenciales."
+   ]
+  },
+  {
+   "key": "participacion_en_procesos_de_continuidad",
+   "name": "Participación en procesos de continuidad",
+   "weight": 0.06,
+   "criteria": [
+    "No participa en estrategias de continuidad.",
+    "Apoyo complementario durante eventos disruptivos.",
+    "Participa en recuperación con alternativas.",
+    "Componente relevante de los planes de recuperación.",
+    "Indispensable para activar o mantener estrategias de continuidad de operaciones críticas."
+   ]
+  }
+ ],
+ "services": [
+  {
+   "name": "Tecnología e infraestructura",
+   "active": true
+  },
+  {
+   "name": "Software y aplicaciones",
+   "active": true
+  },
+  {
+   "name": "Telecomunicaciones y conectividad",
+   "active": true
+  },
+  {
+   "name": "Seguridad de la información y ciberseguridad",
+   "active": true
+  },
+  {
+   "name": "Procesamiento de operaciones bancarias",
+   "active": true
+  },
+  {
+   "name": "Medios de pago",
+   "active": true
+  },
+  {
+   "name": "Atención y servicio al cliente",
+   "active": true
+  },
+  {
+   "name": "Cobranza y recuperación",
+   "active": true
+  },
+  {
+   "name": "Servicios de seguros y fianzas",
+   "active": true
+  },
+  {
+   "name": "Seguridad física",
+   "active": true
+  },
+  {
+   "name": "Transporte y custodia de valores",
+   "active": true
+  },
+  {
+   "name": "Custodia y gestión documental",
+   "active": true
+  },
+  {
+   "name": "Mantenimiento e infraestructura física",
+   "active": true
+  },
+  {
+   "name": "Servicios generales",
+   "active": true
+  },
+  {
+   "name": "Servicios profesionales y consultorías",
+   "active": true
+  },
+  {
+   "name": "Recursos humanos y capacitación",
+   "active": true
+  },
+  {
+   "name": "Publicidad y comunicación",
+   "active": true
+  },
+  {
+   "name": "Continuidad del negocio y recuperación",
+   "active": true
+  },
+  {
+   "name": "Servicios administrativos",
+   "active": true
+  },
+  {
+   "name": "Otros servicios",
+   "active": true
+  }
+ ],
+ "ranges": [
+  {
+   "key": "bajo",
+   "name": "Proveedor de Bajo Riesgo",
+   "from": 1,
+   "to": 1.49
+  },
+  {
+   "key": "estandar",
+   "name": "Proveedor Estándar",
+   "from": 1.5,
+   "to": 2.49
+  },
+  {
+   "key": "significativo",
+   "name": "Proveedor Significativo",
+   "from": 2.5,
+   "to": 3.49
+  },
+  {
+   "key": "importante",
+   "name": "Proveedor Importante",
+   "from": 3.5,
+   "to": 4.49
+  },
+  {
+   "key": "critico",
+   "name": "Proveedor Crítico",
+   "from": 4.5,
+   "to": 5
+  }
+ ],
+ "threshold": 900000,
+ "measures": [
+  {
+   "key": "seguimiento_contractual",
+   "name": "Seguimiento contractual",
+   "requirements": [
+    "Requerido",
+    "Requerido",
+    "Requerido",
+    "Requerido",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "niveles_de_servicio_documentados",
+   "name": "Niveles de servicio documentados",
+   "requirements": [
+    "Según aplique",
+    "Requerido",
+    "Requerido",
+    "Requerido",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "evaluacion_de_capacidad",
+   "name": "Evaluación de capacidad",
+   "requirements": [
+    "Según aplique",
+    "Básica",
+    "Completa",
+    "Completa",
+    "Reforzada"
+   ]
+  },
+  {
+   "key": "indicadores_de_cumplimiento",
+   "name": "Indicadores de cumplimiento",
+   "requirements": [
+    "No previsto",
+    "Según aplique",
+    "Requerido",
+    "Requerido",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "plan_de_contingencia_del_area",
+   "name": "Plan de contingencia del área",
+   "requirements": [
+    "No previsto",
+    "No previsto",
+    "Según aplique",
+    "Requerido",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "plan_de_continuidad_del_proveedor",
+   "name": "Plan de continuidad del proveedor",
+   "requirements": [
+    "No previsto",
+    "No previsto",
+    "Según aplique",
+    "Requerido",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "prueba_de_continuidad",
+   "name": "Prueba de continuidad",
+   "requirements": [
+    "No previsto",
+    "No previsto",
+    "No previsto",
+    "Según aplique",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "estrategia_de_sustitucion_o_salida",
+   "name": "Estrategia de sustitución o salida",
+   "requirements": [
+    "No previsto",
+    "No previsto",
+    "Según aplique",
+    "Requerido",
+    "Requerido"
+   ]
+  },
+  {
+   "key": "reevaluacion_de_criticidad",
+   "name": "Reevaluación de criticidad",
+   "requirements": [
+    "Ante cambios",
+    "Ante cambios",
+    "Anual",
+    "Anual",
+    "Semestral"
+   ]
+  },
+  {
+   "key": "seguimiento_documentado",
+   "name": "Seguimiento documentado",
+   "requirements": [
+    "Ordinario",
+    "Ordinario",
+    "Semestral",
+    "Trimestral",
+    "Mensual"
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -12,13 +12,13 @@ import { useI18n, type TKey } from "@/lib/i18n";
 import { refQuery, risksQuery, type RefData } from "@/lib/queries";
 import { codeName, IMPORTS, normName, procUnit, repeatedNames } from "@/lib/catalogs";
 import { CsvImport } from "./CsvImport";
+import { ReadOnly } from "./readOnly";
+import { RoCatalogs, RoEquivalences } from "./RoCatalogs";
 
 const sel = "h-9 rounded border bg-card px-2 text-sm";
 type Res = PromiseLike<{ error: { message: string; code?: string } | null }>;
 
 /** Runs a catalog write; an entry that risks still use cannot be deleted, so the user is told to deactivate it. */
-/** Risk analysts read the catalogs; only administrators change them (the database enforces it). */
-const ReadOnly = createContext(false);
 export const CatalogsReadOnly = ReadOnly.Provider;
 function Import({ spec }: { spec: Parameters<typeof CsvImport>[0]["spec"] }) {
   return useContext(ReadOnly) ? null : <CsvImport spec={spec} />;
@@ -511,6 +511,7 @@ function Companies() {
 const SECTIONS: Array<{ key: string; label: TKey }> = [
   { key: "companies", label: "companies" }, { key: "units", label: "areasProcesses" }, { key: "procedures", label: "procedures" }, { key: "riskTypes", label: "riskTypes" },
   { key: "eventTypes", label: "eventTypes" }, { key: "factors", label: "factors" }, { key: "businessLines", label: "businessLines" },
+  { key: "roCatalogs", label: "roCatalogs" }, { key: "roMap", label: "roMap" },
 ];
 
 /** The "Catálogos" admin tab: one catalog at a time, each with search, add, rename, deactivate and (where it has one) CSV import. */
@@ -532,6 +533,8 @@ export function Catalogs() {
       {section === "eventTypes" && <EventTypes />}
       {section === "factors" && <Factors />}
       {section === "businessLines" && <BusinessLines />}
+      {section === "roCatalogs" && <RoCatalogs />}
+      {section === "roMap" && <RoEquivalences />}
     </div>
   );
 }

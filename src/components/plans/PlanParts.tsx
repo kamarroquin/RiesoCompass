@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -7,10 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EvidenceButton, MovementEvidence, PendingEvidence, useUploading } from "@/components/evidence/Evidence";
+import { evidenceError } from "@/lib/evidence";
+import { risksQuery } from "@/lib/queries";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { PLAN_STATUSES, canFinishPlan, cleanStages, isClosed, isOverdue, stageState, type StageDraft } from "@/lib/plans";
 
-export type Plan = Tables<"action_plans"> & { action_plan_updates: Tables<"action_plan_updates">[]; action_plan_steps: Tables<"action_plan_steps">[] };
+export type Plan = Tables<"action_plans"> & { action_plan_updates: Tables<"action_plan_updates">[]; action_plan_steps: Tables<"action_plan_steps">[]; ro_plan_links?: Array<{ risk_id: string; risks: { id: string; code: number | null } | null }> };
 type Me = { id: string; isStaff: boolean };
 const sel = "h-9 w-full rounded border bg-card px-2 text-sm";
 
@@ -56,6 +59,7 @@ function Stages({ plan, me }: { plan: Plan; me: Me }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState<StageDraft[]>([]);
+  const uploading = useUploading();
   const steps = [...plan.action_plan_steps].sort((a, b) => a.position - b.position);
   const open = !isClosed(plan);
   const canWork = open && (me.isStaff || plan.responsible_id === me.id);
@@ -64,7 +68,7 @@ function Stages({ plan, me }: { plan: Plan; me: Me }) {
     setBusy(true);
     const { error } = await p;
     setBusy(false);
-    if (error) { toast.error(error.message); return false; }
+    if (error) { toast.error(evidenceError(error.message, t)); return false; }
     toast.success(t("planSaved"));
     await qc.invalidateQueries();
     return true;
@@ -96,12 +100,14 @@ function Stages({ plan, me }: { plan: Plan; me: Me }) {
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <span data-testid="stage-state" className={`rounded border px-2 py-0.5 text-xs ${state === "waiting" ? "border-warning bg-warning/25" : ""}`}>{t(`stage_${state}`)}</span>
-                {canWork && state === "pending" && <Button size="sm" variant="outline" disabled={busy} onClick={() => run(supabase.rpc("set_plan_step", { p_step: s.id, p_action: "done" }))}>{t("stageDone")}</Button>}
+                {canWork && state === "pending" && <Button size="sm" variant="outline" disabled={busy || uploading} onClick={() => run(supabase.rpc("set_plan_step", { p_step: s.id, p_action: "done" }))}>{t("stageDone")}</Button>}
                 {open && me.isStaff && state === "waiting" && <>
                   <Button size="sm" disabled={busy} onClick={() => run(supabase.rpc("set_plan_step", { p_step: s.id, p_action: "verify" }))}>{t("stageVerify")}</Button>
                   <Button size="sm" variant="ghost" disabled={busy} onClick={() => reject(s.id)}>{t("stageReject")}</Button>
                 </>}
               </div>
+              {canWork && state === "pending" && <div className="col-span-2"><PendingEvidence target={{ kind: "plan", id: plan.id, purpose: "step", step: s.id }} movement="plan_step" title={t("evForStage")} /></div>}
+              <div className="col-span-2"><MovementEvidence kind="plan" id={plan.id} match={(x) => x.plan_step_id === s.id} /></div>
             </li>
           );
         })}
@@ -116,6 +122,36 @@ function Stages({ plan, me }: { plan: Plan; me: Me }) {
   );
 }
 
+/** The other risks a plan serves: one plan, one history. Only Risk staff change them. */
+function PlanRisks({ plan, me }: { plan: Plan; me: Me }) {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const { data: risks } = useQuery({ ...risksQuery, enabled: me.isStaff });
+  const ids = (plan.ro_plan_links ?? []).map((l) => l.risk_id);
+  const canEdit = me.isStaff && !isClosed(plan);
+  if (ids.length === 0 && !canEdit) return null;
+  async function set(next: string[]) {
+    const { error } = await supabase.rpc("set_plan_risks", { p_plan: plan.id, p_risks: next });
+    if (error) toast.error(evidenceError(error.message, t));
+    await qc.invalidateQueries();
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="plan-risks">
+      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("planOtherRisks")}</span>
+      {(plan.ro_plan_links ?? []).map((l) => (
+        <span key={l.risk_id} className="inline-flex items-center rounded border px-2 py-0.5 text-xs">{l.risks ? `R${l.risks.code}` : "R—"}
+          {canEdit && <button type="button" className="ml-1.5 px-1" aria-label={`${t("removeWord")} R${l.risks?.code ?? ""}`} onClick={() => void set(ids.filter((x) => x !== l.risk_id))}>×</button>}</span>
+      ))}
+      {canEdit && (
+        <select className="h-8 max-w-64 rounded border bg-card px-2 text-xs" aria-label={t("planAddRisk")} value="" onChange={(e) => { if (e.target.value) void set([...ids, e.target.value]); }}>
+          <option value="">{t("planAddRisk")}</option>
+          {(risks ?? []).filter((r) => r.id !== plan.risk_id && !ids.includes(r.id)).map((r) => <option key={r.id} value={r.id}>R{r.code} · {r.risk.slice(0, 80)}</option>)}
+        </select>
+      )}
+    </div>
+  );
+}
+
 /** A plan's update form (for those who may change it) and its log. Changes go only through update_action_plan. */
 export function PlanDetail({ plan, me }: { plan: Plan; me: Me }) {
   const { t } = useI18n();
@@ -123,6 +159,7 @@ export function PlanDetail({ plan, me }: { plan: Plan; me: Me }) {
   const [status, setStatus] = useState(plan.status);
   const [note, setNote] = useState("");
   const [due, setDue] = useState(plan.due_date);
+  const uploading = useUploading();
   const [busy, setBusy] = useState(false);
   const log = [...plan.action_plan_updates].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
@@ -135,7 +172,7 @@ export function PlanDetail({ plan, me }: { plan: Plan; me: Me }) {
       ...(me.isStaff && due && due !== plan.due_date ? { p_due: due } : {}),
     });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(evidenceError(error.message, t)); return; }
     setNote("");
     toast.success(t("planSaved"));
     await qc.invalidateQueries();
@@ -143,6 +180,8 @@ export function PlanDetail({ plan, me }: { plan: Plan; me: Me }) {
 
   return (
     <div className="space-y-3 text-sm" data-testid="plan-detail">
+      <EvidenceButton kind="plan" id={plan.id} name={t("planWord")} size="sm" canAttach={canUpdatePlan(plan, me)} />
+      <PlanRisks plan={plan} me={me} />
       {canUpdatePlan(plan, me) && (
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -163,7 +202,8 @@ export function PlanDetail({ plan, me }: { plan: Plan; me: Me }) {
             <Label htmlFor={`plan-note-${plan.id}`}>{t("planNote")}</Label>
             <Textarea id={`plan-note-${plan.id}`} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
-          <div className="sm:col-span-2"><Button type="submit" size="sm" disabled={busy}>{t("update")}</Button></div>
+          <div className="sm:col-span-2"><PendingEvidence target={{ kind: "plan", id: plan.id, purpose: "update" }} movement={status === "completado" ? "plan_close" : "plan_update"} title={t("evForUpdate")} /></div>
+          <div className="sm:col-span-2"><Button type="submit" size="sm" disabled={busy || uploading}>{t("update")}</Button></div>
         </form>
       )}
       <Stages plan={plan} me={me} />
@@ -175,6 +215,7 @@ export function PlanDetail({ plan, me }: { plan: Plan; me: Me }) {
               <p className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleString()} · {u.changed_by_name ?? "—"}</p>
               <p><span className="font-medium">{t(planStatusKey(u.status))}</span> · {t("dueDate")}: {u.due_date}</p>
               <p>{[i === log.length - 1 ? t("planCreated") : "", u.note ?? ""].filter(Boolean).join(" · ")}</p>
+              <MovementEvidence kind="plan" id={plan.id} match={(x) => x.plan_update_id === u.id} />
             </li>
           ))}
         </ul>

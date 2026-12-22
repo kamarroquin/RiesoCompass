@@ -10,7 +10,7 @@ import { reviewProgress } from "@/lib/flow";
 import { matrixUpdateReviewQuery, meQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/reportes/$updateId")({
-  head: () => ({ meta: [{ title: "Actualización de matriz — Riesgo Operacional" }, { name: "description", content: "Reporte mensual de un departamento y su revisión por Riesgos." }, { property: "og:title", content: "Actualización de matriz" }, { property: "og:description", content: "Reporte mensual de un departamento y su revisión por Riesgos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Actualización de matriz — PRISMA Risk CHN" }, { name: "description", content: "Reporte mensual de un departamento y su revisión por Riesgos." }, { property: "og:title", content: "Actualización de matriz" }, { property: "og:description", content: "Reporte mensual de un departamento y su revisión por Riesgos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(matrixUpdateReviewQuery(params.updateId));
     if (!data) throw notFound();

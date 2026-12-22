@@ -375,6 +375,71 @@ export type Database = {
           },
         ]
       }
+      control_movements: {
+        Row: {
+          actor: string | null
+          actor_name: string | null
+          area_id: string | null
+          control_id: string
+          created_at: string
+          id: string
+          kind: string
+          note: string
+          occurred_on: string
+          organization_id: string
+          result: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor?: string | null
+          actor_name?: string | null
+          area_id?: string | null
+          control_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string
+          occurred_on?: string
+          organization_id: string
+          result?: string | null
+        }
+        Update: {
+          actor?: string | null
+          actor_name?: string | null
+          area_id?: string | null
+          control_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string
+          occurred_on?: string
+          organization_id?: string
+          result?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "control_movements_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "control_movements_control_id_fkey"
+            columns: ["control_id"]
+            isOneToOne: false
+            referencedRelation: "controls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "control_movements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       controls: {
         Row: {
           active: boolean
@@ -602,6 +667,7 @@ export type Database = {
           description: string
           effects: NonNullable<Json>
           event_type_id: string | null
+          evidence_batch: string | null
           id: string
           loss_amount: number
           occurred_on: string
@@ -628,6 +694,7 @@ export type Database = {
           description: string
           effects?: NonNullable<Json>
           event_type_id?: string | null
+          evidence_batch?: string | null
           id?: string
           loss_amount?: number
           occurred_on?: string
@@ -653,6 +720,7 @@ export type Database = {
           description?: string
           effects?: NonNullable<Json>
           event_type_id?: string | null
+          evidence_batch?: string | null
           id?: string
           loss_amount?: number
           occurred_on?: string
@@ -715,6 +783,315 @@ export type Database = {
             columns: ["risk_id"]
             isOneToOne: false
             referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_files: {
+        Row: {
+          area_id: string | null
+          batch: string | null
+          created_at: string
+          extension: string
+          id: string
+          note: string | null
+          object_path: string
+          organization_id: string
+          original_name: string
+          review: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by_name: string | null
+          scan: string | null
+          sha256: string | null
+          size_bytes: number
+          status: string
+          status_note: string | null
+          uploaded_by: string
+          uploaded_by_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_id?: string | null
+          batch?: string | null
+          created_at?: string
+          extension: string
+          id?: string
+          note?: string | null
+          object_path: string
+          organization_id: string
+          original_name: string
+          review?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by_name?: string | null
+          scan?: string | null
+          sha256?: string | null
+          size_bytes: number
+          status?: string
+          status_note?: string | null
+          uploaded_by: string
+          uploaded_by_name?: string | null
+        }
+        Update: {
+          area_id?: string | null
+          batch?: string | null
+          created_at?: string
+          extension?: string
+          id?: string
+          note?: string | null
+          object_path?: string
+          organization_id?: string
+          original_name?: string
+          review?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by_name?: string | null
+          scan?: string | null
+          sha256?: string | null
+          size_bytes?: number
+          status?: string
+          status_note?: string | null
+          uploaded_by?: string
+          uploaded_by_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_files_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_files_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_links: {
+        Row: {
+          control_id: string | null
+          control_movement_id: string | null
+          created_at: string
+          event_id: string | null
+          evidence_id: string
+          id: string
+          pending: boolean
+          plan_id: string | null
+          plan_step_id: string | null
+          plan_update_id: string | null
+          purpose: string
+          risk_change_id: string | null
+          risk_id: string | null
+          ro_item_id: string | null
+          ro_plan_id: string | null
+          tp_evaluation_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          control_id?: string | null
+          control_movement_id?: string | null
+          created_at?: string
+          event_id?: string | null
+          evidence_id: string
+          id?: string
+          pending?: boolean
+          plan_id?: string | null
+          plan_step_id?: string | null
+          plan_update_id?: string | null
+          purpose: string
+          risk_change_id?: string | null
+          risk_id?: string | null
+          ro_item_id?: string | null
+          ro_plan_id?: string | null
+          tp_evaluation_id?: string | null
+        }
+        Update: {
+          control_id?: string | null
+          control_movement_id?: string | null
+          created_at?: string
+          event_id?: string | null
+          evidence_id?: string
+          id?: string
+          pending?: boolean
+          plan_id?: string | null
+          plan_step_id?: string | null
+          plan_update_id?: string | null
+          purpose?: string
+          risk_change_id?: string | null
+          risk_id?: string | null
+          ro_item_id?: string | null
+          ro_plan_id?: string | null
+          tp_evaluation_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_links_control_id_fkey"
+            columns: ["control_id"]
+            isOneToOne: false
+            referencedRelation: "controls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_control_movement_id_fkey"
+            columns: ["control_movement_id"]
+            isOneToOne: false
+            referencedRelation: "control_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_evidence_id_fkey"
+            columns: ["evidence_id"]
+            isOneToOne: false
+            referencedRelation: "evidence_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_plan_step_id_fkey"
+            columns: ["plan_step_id"]
+            isOneToOne: false
+            referencedRelation: "action_plan_steps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_plan_update_id_fkey"
+            columns: ["plan_update_id"]
+            isOneToOne: false
+            referencedRelation: "action_plan_updates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_risk_change_id_fkey"
+            columns: ["risk_change_id"]
+            isOneToOne: false
+            referencedRelation: "risk_changes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_risk_id_fkey"
+            columns: ["risk_id"]
+            isOneToOne: false
+            referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_ro_item_id_fkey"
+            columns: ["ro_item_id"]
+            isOneToOne: false
+            referencedRelation: "ro_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_ro_plan_id_fkey"
+            columns: ["ro_plan_id"]
+            isOneToOne: false
+            referencedRelation: "ro_report_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_links_tp_evaluation_id_fkey"
+            columns: ["tp_evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "tp_evaluations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_log: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_name: string | null
+          created_at: string
+          evidence_id: string
+          id: number
+          note: string | null
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          actor_name?: string | null
+          created_at?: string
+          evidence_id: string
+          id?: never
+          note?: string | null
+          organization_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          actor_name?: string | null
+          created_at?: string
+          evidence_id?: string
+          id?: never
+          note?: string | null
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_log_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_settings: {
+        Row: {
+          extensions: string[]
+          max_files: number
+          max_mb: number
+          organization_id: string
+          required: string[]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          extensions?: string[]
+          max_files?: number
+          max_mb?: number
+          organization_id?: string
+          required?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          extensions?: string[]
+          max_files?: number
+          max_mb?: number
+          organization_id?: string
+          required?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -1047,6 +1424,7 @@ export type Database = {
           message: string
           read: boolean
           risk_id: string | null
+          ro_report_id: string | null
           taken_by_name: string | null
           user_id: string
         }
@@ -1061,6 +1439,7 @@ export type Database = {
           message: string
           read?: boolean
           risk_id?: string | null
+          ro_report_id?: string | null
           taken_by_name?: string | null
           user_id: string
         }
@@ -1074,6 +1453,7 @@ export type Database = {
           message?: string
           read?: boolean
           risk_id?: string | null
+          ro_report_id?: string | null
           taken_by_name?: string | null
           user_id?: string
         }
@@ -1097,6 +1477,13 @@ export type Database = {
             columns: ["risk_id"]
             isOneToOne: false
             referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_ro_report_id_fkey"
+            columns: ["ro_report_id"]
+            isOneToOne: false
+            referencedRelation: "ro_reports"
             referencedColumns: ["id"]
           },
         ]
@@ -1467,6 +1854,7 @@ export type Database = {
           id: string
           name: string
           organization_id: string
+          ro_code: string | null
           sort_order: number
         }
         ComputedFields: never
@@ -1475,6 +1863,7 @@ export type Database = {
           id?: string
           name: string
           organization_id?: string
+          ro_code?: string | null
           sort_order?: number
         }
         Update: {
@@ -1482,6 +1871,7 @@ export type Database = {
           id?: string
           name?: string
           organization_id?: string
+          ro_code?: string | null
           sort_order?: number
         }
         Relationships: [
@@ -1755,6 +2145,626 @@ export type Database = {
           },
         ]
       }
+      ro_business_line_map: {
+        Row: {
+          auto: boolean
+          business_line_id: string
+          code: string
+          kind: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auto?: boolean
+          business_line_id: string
+          code: string
+          kind?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto?: boolean
+          business_line_id?: string
+          code?: string
+          kind?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_business_line_map_business_line_id_fkey"
+            columns: ["business_line_id"]
+            isOneToOne: true
+            referencedRelation: "business_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_business_line_map_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_business_line_map_organization_id_kind_code_fkey"
+            columns: ["organization_id", "kind", "code"]
+            isOneToOne: false
+            referencedRelation: "ro_catalog"
+            referencedColumns: ["organization_id", "kind", "code"]
+          },
+        ]
+      }
+      ro_catalog: {
+        Row: {
+          active: boolean
+          code: string
+          id: string
+          kind: string
+          label: string
+          organization_id: string
+          parent_code: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          id?: string
+          kind: string
+          label: string
+          organization_id?: string
+          parent_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          id?: string
+          kind?: string
+          label?: string
+          organization_id?: string
+          parent_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_catalog_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_items: {
+        Row: {
+          base: Json
+          base_hash: string
+          change_checked: boolean
+          declaration: string | null
+          disposition: string | null
+          events: Json
+          id: string
+          justification: string | null
+          no_changes_confirmed: boolean
+          note: string | null
+          proposal: Json | null
+          report_id: string
+          result_risk_id: string | null
+          rev: number
+          review: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by_name: string | null
+          risk_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base: Json
+          base_hash: string
+          change_checked?: boolean
+          declaration?: string | null
+          disposition?: string | null
+          events?: Json
+          id?: string
+          justification?: string | null
+          no_changes_confirmed?: boolean
+          note?: string | null
+          proposal?: Json | null
+          report_id: string
+          result_risk_id?: string | null
+          rev?: number
+          review?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by_name?: string | null
+          risk_id: string
+          updated_at?: string
+        }
+        Update: {
+          base?: Json
+          base_hash?: string
+          change_checked?: boolean
+          declaration?: string | null
+          disposition?: string | null
+          events?: Json
+          id?: string
+          justification?: string | null
+          no_changes_confirmed?: boolean
+          note?: string | null
+          proposal?: Json | null
+          report_id?: string
+          result_risk_id?: string | null
+          rev?: number
+          review?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by_name?: string | null
+          risk_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_items_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "ro_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_items_result_risk_id_fkey"
+            columns: ["result_risk_id"]
+            isOneToOne: false
+            referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_items_risk_id_fkey"
+            columns: ["risk_id"]
+            isOneToOne: false
+            referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_periods: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          changed_by_name: string | null
+          open: boolean
+          organization_id: string
+          period: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          open?: boolean
+          organization_id: string
+          period: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          open?: boolean
+          organization_id?: string
+          period?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_periods_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_plan_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          plan_id: string
+          risk_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          plan_id: string
+          risk_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          plan_id?: string
+          risk_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_plan_links_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_plan_links_risk_id_fkey"
+            columns: ["risk_id"]
+            isOneToOne: false
+            referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_records: {
+        Row: {
+          area_id: string | null
+          class: string
+          code: string
+          currency: string | null
+          data: Json
+          event_id: string | null
+          gross: number | null
+          id: string
+          item_id: string
+          management_unit_id: string | null
+          net: number | null
+          organization_id: string
+          period: string
+          recovered_cover: number | null
+          recovered_other: number | null
+          report_id: string
+          reported_by: string
+          risk_id: string
+          source_risk_id: string
+          validated_at: string
+          validated_by: string
+          validated_by_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_id?: string | null
+          class: string
+          code: string
+          currency?: string | null
+          data: Json
+          event_id?: string | null
+          gross?: number | null
+          id?: string
+          item_id: string
+          management_unit_id?: string | null
+          net?: number | null
+          organization_id: string
+          period: string
+          recovered_cover?: number | null
+          recovered_other?: number | null
+          report_id: string
+          reported_by: string
+          risk_id: string
+          source_risk_id: string
+          validated_at?: string
+          validated_by: string
+          validated_by_name?: string | null
+        }
+        Update: {
+          area_id?: string | null
+          class?: string
+          code?: string
+          currency?: string | null
+          data?: Json
+          event_id?: string | null
+          gross?: number | null
+          id?: string
+          item_id?: string
+          management_unit_id?: string | null
+          net?: number | null
+          organization_id?: string
+          period?: string
+          recovered_cover?: number | null
+          recovered_other?: number | null
+          report_id?: string
+          reported_by?: string
+          risk_id?: string
+          source_risk_id?: string
+          validated_at?: string
+          validated_by?: string
+          validated_by_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_records_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_records_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ro_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_records_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_records_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "ro_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_records_risk_id_fkey"
+            columns: ["risk_id"]
+            isOneToOne: false
+            referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_records_source_risk_id_fkey"
+            columns: ["source_risk_id"]
+            isOneToOne: false
+            referencedRelation: "risks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_report_log: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_name: string | null
+          created_at: string
+          id: number
+          item_id: string | null
+          note: string | null
+          organization_id: string
+          period: string | null
+          report_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          actor_name?: string | null
+          created_at?: string
+          id?: never
+          item_id?: string | null
+          note?: string | null
+          organization_id: string
+          period?: string | null
+          report_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          actor_name?: string | null
+          created_at?: string
+          id?: never
+          item_id?: string | null
+          note?: string | null
+          organization_id?: string
+          period?: string | null
+          report_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_report_log_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_report_plans: {
+        Row: {
+          base: Json
+          id: string
+          note: string | null
+          plan_id: string
+          report_id: string
+          rev: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base: Json
+          id?: string
+          note?: string | null
+          plan_id: string
+          report_id: string
+          rev?: number
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          base?: Json
+          id?: string
+          note?: string | null
+          plan_id?: string
+          report_id?: string
+          rev?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_report_plans_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_report_plans_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "ro_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_reporting_units: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          management_unit_id: string
+          organization_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          management_unit_id: string
+          organization_id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          management_unit_id?: string
+          organization_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_reporting_units_management_unit_id_fkey"
+            columns: ["management_unit_id"]
+            isOneToOne: false
+            referencedRelation: "management_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_reporting_units_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ro_reports: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          approved_by_name: string | null
+          area_id: string | null
+          area_name: string | null
+          created_at: string
+          first_submitted_at: string | null
+          id: string
+          late: boolean
+          late_at: string | null
+          management_unit_id: string | null
+          organization_id: string
+          period: string
+          review_note: string | null
+          reviewer_id: string | null
+          reviewer_name: string | null
+          status: string
+          submitted_at: string | null
+          unit_name: string | null
+          updated_at: string
+          user_id: string
+          user_name: string | null
+          whole_unit: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          area_id?: string | null
+          area_name?: string | null
+          created_at?: string
+          first_submitted_at?: string | null
+          id?: string
+          late?: boolean
+          late_at?: string | null
+          management_unit_id?: string | null
+          organization_id: string
+          period: string
+          review_note?: string | null
+          reviewer_id?: string | null
+          reviewer_name?: string | null
+          status?: string
+          submitted_at?: string | null
+          unit_name?: string | null
+          updated_at?: string
+          user_id: string
+          user_name?: string | null
+          whole_unit?: boolean
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          area_id?: string | null
+          area_name?: string | null
+          created_at?: string
+          first_submitted_at?: string | null
+          id?: string
+          late?: boolean
+          late_at?: string | null
+          management_unit_id?: string | null
+          organization_id?: string
+          period?: string
+          review_note?: string | null
+          reviewer_id?: string | null
+          reviewer_name?: string | null
+          status?: string
+          submitted_at?: string | null
+          unit_name?: string | null
+          updated_at?: string
+          user_id?: string
+          user_name?: string | null
+          whole_unit?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ro_reports_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_reports_management_unit_id_fkey"
+            columns: ["management_unit_id"]
+            isOneToOne: false
+            referencedRelation: "management_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ro_reports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scale_set_changes: {
         Row: {
           after: NonNullable<Json>
@@ -1850,6 +2860,345 @@ export type Database = {
           },
         ]
       }
+      tp_evaluations: {
+        Row: {
+          amount: number | null
+          applicability: string
+          capacity: Json
+          class_key: string | null
+          class_name: string | null
+          completed_at: string | null
+          completed_by: string | null
+          completed_by_name: string | null
+          conclusions: string | null
+          conditions: string | null
+          contingency: Json
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          evaluated_on: string | null
+          evaluation_type: string | null
+          evaluator: string | null
+          filter: Json
+          filter_note: string | null
+          follow_up: string | null
+          id: string
+          management_unit_id: string
+          measures: Json
+          next_review: string | null
+          number: number
+          organization_id: string
+          params_id: string
+          prepared_by: string | null
+          provider_id: string | null
+          provider_name: string | null
+          ratings: Json
+          rev: number
+          scope: string | null
+          score: number | null
+          service_id: string
+          service_name: string
+          service_type: string | null
+          status: string
+          term: string | null
+          unit_name: string
+          updated_at: string
+          validated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          applicability?: string
+          capacity?: Json
+          class_key?: string | null
+          class_name?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          completed_by_name?: string | null
+          conclusions?: string | null
+          conditions?: string | null
+          contingency?: Json
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          evaluated_on?: string | null
+          evaluation_type?: string | null
+          evaluator?: string | null
+          filter?: Json
+          filter_note?: string | null
+          follow_up?: string | null
+          id?: string
+          management_unit_id: string
+          measures?: Json
+          next_review?: string | null
+          number: number
+          organization_id: string
+          params_id: string
+          prepared_by?: string | null
+          provider_id?: string | null
+          provider_name?: string | null
+          ratings?: Json
+          rev?: number
+          scope?: string | null
+          score?: number | null
+          service_id: string
+          service_name: string
+          service_type?: string | null
+          status?: string
+          term?: string | null
+          unit_name: string
+          updated_at?: string
+          validated_by?: string | null
+        }
+        Update: {
+          amount?: number | null
+          applicability?: string
+          capacity?: Json
+          class_key?: string | null
+          class_name?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          completed_by_name?: string | null
+          conclusions?: string | null
+          conditions?: string | null
+          contingency?: Json
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          evaluated_on?: string | null
+          evaluation_type?: string | null
+          evaluator?: string | null
+          filter?: Json
+          filter_note?: string | null
+          follow_up?: string | null
+          id?: string
+          management_unit_id?: string
+          measures?: Json
+          next_review?: string | null
+          number?: number
+          organization_id?: string
+          params_id?: string
+          prepared_by?: string | null
+          provider_id?: string | null
+          provider_name?: string | null
+          ratings?: Json
+          rev?: number
+          scope?: string | null
+          score?: number | null
+          service_id?: string
+          service_name?: string
+          service_type?: string | null
+          status?: string
+          term?: string | null
+          unit_name?: string
+          updated_at?: string
+          validated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tp_evaluations_management_unit_id_fkey"
+            columns: ["management_unit_id"]
+            isOneToOne: false
+            referencedRelation: "management_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tp_evaluations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tp_evaluations_params_id_fkey"
+            columns: ["params_id"]
+            isOneToOne: false
+            referencedRelation: "tp_params"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tp_evaluations_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "tp_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tp_evaluations_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "tp_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tp_log: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_name: string | null
+          changes: Json
+          created_at: string
+          evaluation_id: string | null
+          id: number
+          note: string | null
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          actor_name?: string | null
+          changes?: Json
+          created_at?: string
+          evaluation_id?: string | null
+          id?: never
+          note?: string | null
+          organization_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          actor_name?: string | null
+          changes?: Json
+          created_at?: string
+          evaluation_id?: string | null
+          id?: never
+          note?: string | null
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tp_log_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "tp_evaluations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tp_log_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tp_params: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          data: Json
+          id: string
+          note: string
+          organization_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          data: Json
+          id?: string
+          note: string
+          organization_id: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          data?: Json
+          id?: string
+          note?: string
+          organization_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tp_params_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tp_providers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tp_providers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tp_services: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          management_unit_id: string
+          name: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          management_unit_id: string
+          name: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          management_unit_id?: string
+          name?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tp_services_management_unit_id_fkey"
+            columns: ["management_unit_id"]
+            isOneToOne: false
+            referencedRelation: "management_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tp_services_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -1876,6 +3225,16 @@ export type Database = {
     Functions: {
       access_action: {
         Args: { p_action: string; p_user: string }
+        Returns: string
+      }
+      add_control_movement: {
+        Args: {
+          p_control: string
+          p_date: string
+          p_kind: string
+          p_note: string
+          p_result?: string
+        }
         Returns: string
       }
       add_member_by_email: {
@@ -1963,6 +3322,75 @@ export type Database = {
         Args: { _et: string; _org: string }
         Returns: string
       }
+      evidence_begin: {
+        Args: {
+          p_kind: string
+          p_name: string
+          p_note?: string
+          p_purpose: string
+          p_size: number
+          p_step?: string
+          p_target: string
+        }
+        Returns: {
+          id: string
+          object_path: string
+        }[]
+      }
+      evidence_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      evidence_discard: {
+        Args: {
+          p_id: string
+        }
+        Returns: string
+      }
+      evidence_finish: {
+        Args: {
+          p_id: string
+          p_note?: string
+          p_scan?: string
+          p_sha256?: string
+          p_status: string
+        }
+        Returns: undefined
+      }
+      evidence_open: {
+        Args: {
+          p_id: string
+        }
+        Returns: {
+          extension: string
+          object_path: string
+          original_name: string
+          sha256: string
+        }[]
+      }
+      evidence_rescan: {
+        Args: {
+          p_id: string
+        }
+        Returns: {
+          object_path: string
+        }[]
+      }
+      evidence_review: {
+        Args: {
+          p_id: string
+          p_note?: string
+          p_review: string
+        }
+        Returns: undefined
+      }
+      evidence_void: {
+        Args: {
+          p_id: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2028,8 +3456,113 @@ export type Database = {
             Args: { _method: string; _org: string; _unit: string }
             Returns: Json
           }
+      ro_accept_pt: {
+        Args: {
+          p_report: string
+        }
+        Returns: number
+      }
+      ro_approve: {
+        Args: {
+          p_report: string
+        }
+        Returns: number
+      }
+      ro_cancel: {
+        Args: {
+          p_report: string
+        }
+        Returns: string[]
+      }
+      ro_mark_pt: {
+        Args: {
+          p_report: string
+        }
+        Returns: number
+      }
+      ro_problems: {
+        Args: {
+          p_report: string
+          p_stage?: string
+        }
+        Returns: {
+          item_id: string
+          plan_row_id: string
+          problem: string
+        }[]
+      }
+      ro_rebase_item: {
+        Args: {
+          p_item: string
+        }
+        Returns: undefined
+      }
+      ro_return: {
+        Args: {
+          p_note: string
+          p_report: string
+        }
+        Returns: undefined
+      }
+      ro_review_item: {
+        Args: {
+          p_change_checked?: boolean
+          p_item: string
+          p_note?: string
+          p_rev: number
+          p_review: string
+        }
+        Returns: undefined
+      }
+      ro_save_item: {
+        Args: {
+          p_data: Json
+          p_item: string
+          p_rev: number
+        }
+        Returns: number
+      }
+      ro_save_plan: {
+        Args: {
+          p_id: string
+          p_note: string
+          p_rev: number
+          p_status: string
+        }
+        Returns: number
+      }
+      ro_set_period: {
+        Args: {
+          p_open: boolean
+          p_period: string
+        }
+        Returns: undefined
+      }
+      ro_start: {
+        Args: {
+          p_period: string
+        }
+        Returns: string
+      }
+      ro_submit: {
+        Args: {
+          p_accept_late?: boolean
+          p_report: string
+        }
+        Returns: undefined
+      }
+      ro_take: {
+        Args: {
+          p_report: string
+        }
+        Returns: undefined
+      }
       save_control: {
-        Args: { p_control?: string; p_fields?: Json; p_reason?: string }
+        Args: {
+          p_control?: string
+          p_fields?: Json
+          p_reason?: string
+        }
         Returns: string
       }
       save_risk: {
@@ -2093,6 +3626,13 @@ export type Database = {
       seed_unit: { Args: { _name: string; _org: string }; Returns: string }
       set_default_company: { Args: { p_company: string }; Returns: undefined }
       set_home_organization: { Args: { p_org: string }; Returns: undefined }
+      set_plan_risks: {
+        Args: {
+          p_plan: string
+          p_risks: string[]
+        }
+        Returns: undefined
+      }
       set_plan_step: {
         Args: { p_action: string; p_note?: string; p_step: string }
         Returns: undefined
@@ -2106,6 +3646,62 @@ export type Database = {
         Returns: Json
       }
       take_item: { Args: { p_id: string; p_kind: string }; Returns: undefined }
+      tp_cancel: {
+        Args: {
+          p_id: string
+          p_note: string
+        }
+        Returns: undefined
+      }
+      tp_complete: {
+        Args: {
+          p_id: string
+          p_rev: number
+        }
+        Returns: undefined
+      }
+      tp_my_unit: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      tp_reevaluate: {
+        Args: {
+          p_id: string
+        }
+        Returns: string
+      }
+      tp_save: {
+        Args: {
+          p_data: Json
+          p_id: string
+          p_rev: number
+        }
+        Returns: number
+      }
+      tp_save_params: {
+        Args: {
+          p_base: string
+          p_data: Json
+          p_note: string
+        }
+        Returns: string
+      }
+      tp_start: {
+        Args: {
+          p_provider?: string
+          p_service: string
+          p_type?: string
+          p_unit: string
+        }
+        Returns: string
+      }
+      tp_use_params: {
+        Args: {
+          p_id: string
+          p_rev: number
+        }
+        Returns: undefined
+      }
       undo_matrix_import: { Args: { p_import: string }; Returns: undefined }
       update_action_plan: {
         Args: {

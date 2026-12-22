@@ -1,7 +1,8 @@
-# Self-hosted stack: app + the Supabase pieces this app uses (Postgres, Auth, PostgREST), behind one URL.
+# Self-hosted stack: app + the Supabase pieces this app uses (Postgres, Auth, PostgREST, Storage), behind one URL.
 #   deploy/bin/gen-secrets http://localhost:8080 > deploy/stack.env    # once
 #   podman compose -f deploy/compose.yaml --env-file deploy/stack.env up -d --build
-# Everything is reachable on PUBLIC_URL: / (app), /auth/v1 (Auth), /rest/v1 (PostgREST).
+# Everything is reachable on PUBLIC_URL: / (app), /auth/v1 (Auth), /rest/v1 (PostgREST). Storage and the virus scanner are not:
+# only the app's server talks to them.
 name: riesgo
 
 services:
@@ -91,6 +92,70 @@ services:
       PGRST_DB_USE_LEGACY_GUCS: "false"
     restart: unless-stopped
 
+  # ----- Evidence files (PRISMA RF-10). If any of these fails, the rest of the app keeps working. -----
+  # Gives Storage its login in this database (also on databases created before Storage was added).
+  storage-role:
+    image: docker.io/supabase/postgres:15.8.1.085
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    entrypoint: ["bash", "-c", "psql -v ON_ERROR_STOP=1 -q -f /storage-role.sql && echo 'storage role ready' || echo 'WARNING: storage role not ready'"]
+    environment:
+      PGHOST: db
+      PGUSER: supabase_admin
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./db/storage-role.sql:/storage-role.sql:ro,z
+    restart: "no"
+
+  storage:
+    image: docker.io/supabase/storage-api:v1.25.7
+    depends_on:
+      storage-role: { condition: service_completed_successfully }
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 6291456
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      GLOBAL_S3_BUCKET: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # Creates the private bucket; waits for Storage by itself.
+  storage-setup:
+    image: docker.io/library/node:22-alpine
+    depends_on: [storage]
+    environment:
+      STORAGE_URL: http://storage:5000
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+    volumes:
+      - ./bin:/tools:ro,z
+    entrypoint: ["node", "/tools/storage-setup.mjs"]
+    restart: "no"
+
+  # Virus scanner. Started with COMPOSE_PROFILES=antivirus in stack.env; needs about 1.5 GB of memory and access to
+  # database.clamav.net (or an internal mirror) for its signatures.
+  clamav:
+    image: docker.io/clamav/clamav:1.4
+    profiles: ["antivirus"]
+    volumes:
+      - clamav-data:/var/lib/clamav
+    restart: unless-stopped
+
   app:
     build:
       context: ..
@@ -100,14 +165,27 @@ services:
         VITE_SUPABASE_PUBLISHABLE_KEY: ${ANON_KEY}
     image: riesgo-app:latest
     environment:
-      # Server-side rendering reaches the backend inside the network; browsers use PUBLIC_URL.
-      SUPABASE_URL: http://gateway:8080
+      # The server reaches the backend inside the network, on a listener that is not published; browsers use PUBLIC_URL.
+      SUPABASE_URL: http://gateway:8081
       SUPABASE_PUBLISHABLE_KEY: ${ANON_KEY}
+      # Server only: creating users, one-time links and evidence files. Never a VITE_ variable.
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      STORAGE_URL: http://storage:5000
+      # required: files stay in quarantine until ClamAV finds them clean. off: only for tests, or with Security's formal approval.
+      EVIDENCE_SCAN: ${EVIDENCE_SCAN:-required}
+      CLAMAV_ADDRESS: ${CLAMAV_ADDRESS:-clamav:3310}
     restart: unless-stopped
 
   gateway:
     image: docker.io/library/nginx:1.29-alpine
-    depends_on: [app, auth, rest]
+    # nginx reads its configuration and the app's address only when it starts. `restart: true` restarts it with a new app; raise the
+    # label whenever gateway.conf changes, because `up` does not notice changes inside a mounted file.
+    labels:
+      riesgo.gateway-conf: "2"
+    depends_on:
+      app: { condition: service_started, restart: true }
+      auth: { condition: service_started }
+      rest: { condition: service_started }
     ports:
       - "${HTTP_PORT:-8080}:8080"
     volumes:
@@ -127,3 +205,5 @@ services:
 
 volumes:
   db-data:
+  storage-data:
+  clamav-data:

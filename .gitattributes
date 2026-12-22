@@ -1,0 +1,10 @@
+# Scripts and migrations run inside Linux containers: always LF, also on Windows.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.pdf binary
+*.xls binary
+*.xlsx binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.ico binary

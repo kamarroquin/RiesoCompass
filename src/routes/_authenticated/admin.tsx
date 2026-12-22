@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ReportingUnits } from "@/components/ro/ReportingUnits";
+import { EvidenceSettings } from "@/components/evidence/EvidenceSettings";
 import { useI18n } from "@/lib/i18n";
 import { accessActionsQuery, meQuery, refQuery, usersQuery } from "@/lib/queries";
 import type { TKey } from "@/lib/i18n";
@@ -19,7 +21,7 @@ import { Methodology } from "@/components/admin/Methodology";
 import { MatrixImport } from "@/components/admin/MatrixImport";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Administración — Riesgo Operacional" }, { name: "description", content: "Gerencias, departamentos, catálogos, metodología y usuarios." }, { property: "og:title", content: "Administración" }, { property: "og:description", content: "Gerencias, departamentos, catálogos, metodología y usuarios." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Administración — PRISMA Risk CHN" }, { name: "description", content: "Gerencias, departamentos, catálogos, metodología y usuarios." }, { property: "og:title", content: "Administración" }, { property: "og:description", content: "Gerencias, departamentos, catálogos, metodología y usuarios." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
     // Risk analysts read the catalogs and weights; users and access are for administrators only.
@@ -56,12 +58,14 @@ function Admin() {
           <TabsTrigger value="catalogs">{t("catalogs")}</TabsTrigger>
           <TabsTrigger value="method">{t("methodology")}</TabsTrigger>
           {!ro && <TabsTrigger value="matrix">{t("matrixImport")}</TabsTrigger>}
+          {!ro && <TabsTrigger value="evidence">{t("evidences")}</TabsTrigger>}
           {!ro && <TabsTrigger value="users">{t("users")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="catalogs"><Catalogs /></TabsContent>
         <TabsContent value="method"><Methodology readOnly={ro} /></TabsContent>
         {!ro && <TabsContent value="matrix"><MatrixImport /></TabsContent>}
-        {!ro && <TabsContent value="users"><Users /></TabsContent>}
+        {!ro && <TabsContent value="evidence"><EvidenceSettings /></TabsContent>}
+        {!ro && <TabsContent value="users" className="space-y-4"><Users /><ReportingUnits /></TabsContent>}
       </Tabs>
     </div>
     </CatalogsReadOnly>

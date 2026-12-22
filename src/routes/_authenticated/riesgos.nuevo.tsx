@@ -13,7 +13,7 @@ type Search = { from?: string | undefined; ev?: string | undefined; note?: strin
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/_authenticated/riesgos/nuevo")({
-  head: () => ({ meta: [{ title: "Nuevo riesgo — Riesgo Operacional" }, { name: "description", content: "Registrar un riesgo operacional." }, { property: "og:title", content: "Nuevo riesgo" }, { property: "og:description", content: "Registrar un riesgo operacional." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Nuevo riesgo — PRISMA Risk CHN" }, { name: "description", content: "Registrar un riesgo operacional." }, { property: "og:title", content: "Nuevo riesgo" }, { property: "og:description", content: "Registrar un riesgo operacional." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   validateSearch: (s: Record<string, unknown>): Search => ({ from: str(s["from"]), ev: str(s["ev"]), note: str(s["note"]), event: str(s["event"]), etype: str(s["etype"]) }),
   loaderDeps: ({ search }) => ({ from: search.from, event: search.event }),
   loader: async ({ context, deps }) => {

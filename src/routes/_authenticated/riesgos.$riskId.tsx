@@ -22,11 +22,12 @@ import { RiskPlans } from "@/components/plans/RiskPlans";
 import { hasCoveringPlan } from "@/lib/plans";
 import { needsActionPlan } from "@/lib/scoring";
 import { scoreOf } from "@/lib/method";
+import { EvidenceButton } from "@/components/evidence/Evidence";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { matrixUpdateReviewQuery, meQuery, refQuery, riskPlansQuery, riskQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/riesgos/$riskId")({
-  head: () => ({ meta: [{ title: "Riesgo — Riesgo Operacional" }, { name: "description", content: "Detalle y valoración del riesgo." }, { property: "og:title", content: "Riesgo" }, { property: "og:description", content: "Detalle y valoración del riesgo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Riesgo — PRISMA Risk CHN" }, { name: "description", content: "Detalle y valoración del riesgo." }, { property: "og:title", content: "Riesgo" }, { property: "og:description", content: "Detalle y valoración del riesgo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   // `update`: the monthly report this risk is being reviewed from (set by the report's window).
   validateSearch: (s: Record<string, unknown>): { update?: string } => (typeof s["update"] === "string" && s["update"] ? { update: s["update"] } : {}),
   loader: async ({ context, params }) => {
@@ -172,9 +173,10 @@ function RiskPage() {
       )}
       <FlowStatus risk={risk} returned={!!returned} department={ref.areas.find((a) => a.id === risk.area_id)?.name ?? ""} />
       <div className="flex flex-wrap items-center gap-2" data-testid="risk-panels">
-        <Button variant="outline" className={planWarning ? "border-warning" : undefined} onClick={() => setPanel("plans")}><ClipboardList />{t("plansButton")} ({plans.length})</Button>
-        <Button variant="outline" onClick={() => setPanel("events")}><CalendarClock />{t("eventsButton")} ({events.length})</Button>
+        <Button variant="outline" className={planWarning ? "border-warning" : undefined} onClick={() => setPanel("plans")}><ClipboardList />{t("plansButton")}{plans.length > 0 && ` (${plans.length})`}</Button>
+        <Button variant="outline" onClick={() => setPanel("events")}><CalendarClock />{t("eventsButton")}{events.length > 0 && ` (${events.length})`}</Button>
         <Button variant="outline" aria-label={`${t("historyShow")} (${changes.length})`} title={t("historyShow")} onClick={() => setPanel("history")}><History />{t("history")} ({changes.length})</Button>
+        <EvidenceButton kind="risk" id={risk.id} name={`R${risk.code}`} canAttach={!risk.archived_at} />
         {planWarning && <span className="text-sm" data-testid="plan-warning-inline">{t("planRequired")}</span>}
       </div>
       <RiskForm key={`${risk.updated_at}-${risk.controls.length}`} risk={risk} me={me} ref={ref} hasPlan={covered} locked={locked}
@@ -213,6 +215,7 @@ function RiskPage() {
                         {effectsOf(e).map((x) => <p key={x} className="text-xs text-muted-foreground">{x}</p>)}
                         <p className="text-xs text-muted-foreground">{e.date_known ? e.occurred_on : t("dateUnknown")} · {money(Number(e.loss_amount))}{e.category_id ? ` · ${loc(ref.riskCategories.find((c) => c.id === e.category_id)?.name)}` : ""}
                           {e.process_id ? ` · ${codeName(ref.processes.find((p) => p.id === e.process_id))}` : ""} · {e.reviewed_at ? t("evReviewed") : t("evPending")}</p>
+                        <div className="mt-1"><EvidenceButton kind="event" id={e.id} name={t("eventWord")} size="sm" canAttach={me.isStaff || (e.reported_by === me.id && !e.reviewed_at)} /></div>
                       </li>
                     ))}
                   </ul>

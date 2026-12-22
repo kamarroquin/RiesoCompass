@@ -29,6 +29,14 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+## Where this project is developed (since 22 December 2026)
+
+Development moved from Lovable to this repository, by decision of the bank's IT team. This replaces the "Database" rule above:
+write schema changes here, as new files in `drizzle/migrations/` numbered after the last one (PRISMA starts at `0036`). Never
+edit, renumber or delete a migration that was already applied; `deploy/db/migrate.sh` runs each file once, by name.
+`drizzle/migrations/meta/` is Lovable's and is no longer updated. After a schema change, update
+`src/integrations/supabase/types.ts` to match. The PRISMA requirement's status and decisions are in `docs/prisma.md`.
+
 ## Project rules
 - UI text lives in src/lib/i18n.tsx (es, then en); never hard-code visible strings. Why: Spanish comes first.
 - Translatable database labels (risk categories, scale-set texts) are jsonb `{es, en}` read with `loc()`. Why: content follows the user's language.
@@ -47,3 +55,4 @@ use the editor.
 - New sign-ups (handle_new_user → provision_user_orgs) join the shared sample org "Banco Andino (ejemplo)" as owner with no area (hard-coded org id; skipped if gone) and get a private sample org they administer, set as their active org. Never auto-grant admin in a shared org. Why: its admins read every member's name and email and can reset its data.
 - Members are added by email through add_member_by_email only: it matches confirmed auth.users emails, otherwise stores an organization_invitations row applied at sign-up or email confirmation, and returns the same result either way. profiles.email is read-only and mirrored from auth.users. Why: a user-editable email allowed impersonation, and a found/not-found answer leaked who is registered.
 - `deploy/` packages the app for self-hosting (Podman/Docker, plain Supabase); Lovable never builds from it. Keep Lovable's build untouched (the container sets `NITRO_PRESET=node-server` itself), keep `.env` out of images (`.dockerignore`), and write migrations that also run on a plain self-hosted Supabase. Why: the app must also install on a client's own servers.
+- Identity: the app is PRISMA Risk CHN. Marks are the SVGs in public/brand/ through src/components/brand/PrismaBrand.tsx (`inverse` on dark backgrounds); fonts are system fonts only and nothing visual loads from outside. Emerald and gold are for marks, lines and focus, not small text. Browser-tab titles follow the language through TabTitle.tsx: add new routes there. Never change risk-level colours for branding. Why: the bank's network may block external assets, and level colours belong to the methodology.

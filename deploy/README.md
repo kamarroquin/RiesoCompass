@@ -21,6 +21,9 @@ Lovable never builds from this folder.
 | `rest` | postgrest | The data API the browser calls; access enforced by RLS |
 | `db` | supabase/postgres | Postgres with Supabase's roles and `auth` schema |
 | `migrate` | supabase/postgres | One-off: `drizzle/migrations/*.sql`, then `deploy/seed/*.sql`, each once |
+| `storage-role`, `storage-setup` | supabase/postgres, node | One-off, on every `up`: Storage's database login and its private bucket |
+| `storage` | supabase/storage-api | Evidence files, in the `storage-data` volume. Not reachable from outside: only `app` uses it |
+| `clamav` | clamav | Virus scanner for evidence files (profile `antivirus`) |
 | `tools` | node | Account admin, run by `deploy/bin/users` only |
 
 ## Install
@@ -54,6 +57,21 @@ sample organizations are no longer created), run once in the database, with the 
 ## Upgrade
 
 `git pull` (a tag), then `up -d --build`: `migrate` applies only new migrations and seed files.
+Before it, on an install with real data: `deploy/bin/db-check rehearse` runs the pending migrations on that data in one transaction
+and undoes them, and `deploy/bin/db-check count` lists the rows of every table, to compare before and after.
+
+## Evidence files (Storage)
+
+Added in the version with migration 0037. On an install that already exists, `git pull` and `up -d --build` create everything;
+no secret changes. Decide first how files are scanned and add it to `stack.env`:
+
+- `COMPOSE_PROFILES=antivirus`: starts ClamAV here (about 1.5 GB of memory; it downloads signatures from `database.clamav.net`).
+- `CLAMAV_ADDRESS=host:3310`: uses a ClamAV the bank already has.
+- `EVIDENCE_SCAN=off`: no scan, files are marked "sin análisis". Only for tests or with Information Security's formal approval.
+
+With none of them, files are received but stay in quarantine: nobody can download them and they don't count as evidence.
+Files travel through the gateway, so use HTTPS before real evidence is uploaded. Limits per organization (size up to 5 MB, files
+per movement, types, movements that require evidence) are in Admin → Evidencias.
 
 ## Seed data
 
@@ -61,5 +79,10 @@ Put install-specific SQL (catalogs etc.) in `deploy/seed/NNN_name.sql`; see `dep
 
 ## Backup
 
-The data lives in the `db-data` volume. Until the backup timer exists:
-`podman compose … exec -T db pg_dump -U postgres -Fc postgres > backup.dump`.
+The data lives in two volumes, `db-data` (database) and `storage-data` (evidence files). A copy of the database alone does not
+include the files. `deploy/bin/backup DIR` saves both; keep them together, with a copy of `stack.env`, outside this server.
+
+To restore on a clone (never first in production): start the stack once, then, with `$C` = the compose command,
+`$C stop app rest storage`, `$C exec -T db pg_restore -U supabase_admin -d postgres --clean --if-exists < db.dump`,
+`$C run --rm -T --no-deps --entrypoint sh storage -c 'tar xzf - -C /var/lib/storage' < storage.tgz`, `$C up -d`.
+Then download a few evidence files: the app refuses any whose hash does not match.

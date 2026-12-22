@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
+import { MovementEvidence } from "@/components/evidence/Evidence";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { levelDef, parseSnapshot, pct, scoreSnapshot } from "@/lib/scoring";
 import { legacyScore } from "@/lib/legacyScoring";
@@ -132,6 +133,7 @@ export function RiskHistory({ changes }: { changes: Tables<"risk_changes">[] }) 
                   {t("validatedScore")}: {low("inherent")} {lvl(score.inherentLevel)} (P {pct(score.probabilityPct)} · S {pct(score.severityPct)}) · {low("residual")} {lvl(score.residualLevel)} (P {pct(score.residualProbabilityPct)} · S {pct(score.residualSeverityPct)})
                 </p>
               )}
+              <MovementEvidence kind="risk" id={c.risk_id} match={(x) => x.risk_change_id === c.id} />
               {old && (
                 <p className="mt-1 rounded bg-muted px-2 py-1 text-xs" data-testid="validated-score-old">
                   <span className="mr-1 rounded border border-dashed px-1">{t("oldMethod")}</span>

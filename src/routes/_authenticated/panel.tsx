@@ -5,15 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HeatMap, type HeatView } from "@/components/risk/HeatMap";
 import { LevelBadge } from "@/components/risk/LevelBadge";
+import type { PdfTools } from "@/lib/pdf";
+import { PdfButton } from "@/components/brand/PdfButton";
 import { useI18n } from "@/lib/i18n";
 import { eventsQuery, meQuery, plansQuery, refQuery, risksQuery } from "@/lib/queries";
 import { isOverdue } from "@/lib/plans";
-import { areaUnit } from "@/lib/catalogs";
 import { companyScale, riskCompany, scoreOf, unitCompany } from "@/lib/method";
 import { controlStrength, levelDef, type LevelKey } from "@/lib/scoring";
 
 export const Route = createFileRoute("/_authenticated/panel")({
-  head: () => ({ meta: [{ title: "Panel — Riesgo Operacional" }, { name: "description", content: "Resumen de riesgos y mapa de calor." }, { property: "og:title", content: "Panel — Riesgo Operacional" }, { property: "og:description", content: "Resumen de riesgos y mapa de calor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Panel — PRISMA Risk CHN" }, { name: "description", content: "Resumen de riesgos y mapa de calor." }, { property: "og:title", content: "Panel — PRISMA Risk CHN" }, { property: "og:description", content: "Resumen de riesgos y mapa de calor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(risksQuery), context.queryClient.ensureQueryData(refQuery), context.queryClient.ensureQueryData(plansQuery)]),
   component: Panel,
 });
@@ -31,6 +32,7 @@ function Panel() {
   const [areaId, setAreaId] = useState<string>("");
   const [unitId, setUnitId] = useState<string>("");
   const [companyId, setCompanyId] = useState<string>("");
+  const [typeId, setTypeId] = useState<string>("");
   const [allAreas, setAllAreas] = useState(false);
   // Work waiting for Risk: submitted risks, risks to reassess, and reported events with no risk yet.
   const { data: events } = useQuery({ ...eventsQuery, enabled: me.isStaff });
@@ -41,8 +43,11 @@ function Panel() {
   const mine = queue((a) => a === me.id);
 
   const inCompany = (unit: string | null | undefined) => !companyId || unitCompany(ref, unit)?.id === companyId;
-  const overduePlans = plans.filter((p) => isOverdue(p) && (!areaId || p.risks?.area_id === areaId) && (!unitId || areaUnit(ref, p.risks?.area_id) === unitId) && inCompany(areaUnit(ref, p.risks?.area_id))).length;
-  const visible = risks.filter((r) => (!areaId || r.area_id === areaId) && (!unitId || r.management_unit_id === unitId) && (!companyId || riskCompany(ref, r)?.id === companyId));
+  const visible = risks.filter((r) => (!typeId || r.risk_type_id === typeId) && (!areaId || r.area_id === areaId) && (!unitId || r.management_unit_id === unitId) && (!companyId || riskCompany(ref, r)?.id === companyId));
+  // A plan counts once, however many of the risks shown it serves.
+  const shownIds = new Set(visible.map((r) => r.id));
+  const filtered = !!(typeId || areaId || unitId || companyId);
+  const overduePlans = plans.filter((p) => isOverdue(p) && (!filtered || [p.risk_id, ...p.ro_plan_links.map((l) => l.risk_id)].some((id) => shownIds.has(id)))).length;
   // "Matriz de Riesgos de:" names what the page is showing: the owner's own unit and department, or what Risk staff filtered.
   const myArea = ref.areas.find((a) => a.id === me.profile?.area_id);
   const myUnit = ref.units.find((u) => u.id === myArea?.management_unit_id);
@@ -70,6 +75,12 @@ function Panel() {
     ...(noDept.length > 0 ? [{ id: "none", name: t("noDepartment"), rs: noDept }] : []),
   ].filter((x) => allAreas || x.rs.length > 0).sort((a, b) => b.rs.length - a.rs.length || a.name.localeCompare(b.name));
 
+  const filters = [[t("matrixType"), loc(ref.riskTypes.find((x) => x.id === typeId)?.name)], [t("company"), ref.companies.find((c) => c.id === companyId)?.name], [t("unit"), ref.units.find((u) => u.id === unitId)?.name], [t("area"), shownArea?.name]].filter((x): x is [string, string] => !!x[1]);
+  const pdf = async (tools: PdfTools) => (await import("@/lib/pdf-panel")).panelPdf(tools, {
+    title: shownText, filters, scale: gridScale, overduePlans: me.isStaff ? overduePlans : null,
+    risks: scored.map(({ r, s, scale }) => ({ code: r.code, risk: r.risk || r.activity, area: ref.areas.find((a) => a.id === r.area_id)?.name ?? "", status: r.status, needsReview: r.needs_review, scale, s })),
+  });
+
   if (!me.isStaff && !me.profile?.area_id) return <p className="rounded border bg-card p-6">{t("noArea")}</p>;
 
   return (
@@ -80,8 +91,13 @@ function Panel() {
           <p className="mt-1 text-lg" data-testid="matrix-of">{t("matrixOf")} <span className="font-semibold">{shownText}</span></p>
           {me.isStaff && mineText && <p className="text-sm text-muted-foreground" data-testid="my-unit">{t("yourUnit")}: {mineText}</p>}
         </div>
-        {me.isStaff && (
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
+          <PdfButton make={pdf} />
+          <select aria-label={t("matrixType")} data-testid="matrix-type" className="h-9 max-w-64 rounded border bg-card px-2 text-sm" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
+            <option value="">{t("matrixType")}: {t("all")}</option>
+            {ref.riskTypes.map((x) => <option key={x.id} value={x.id}>{loc(x.name)}</option>)}
+          </select>
+          {me.isStaff && <>
             {ref.companiesEnabled && <select aria-label={t("company")} className="h-9 max-w-56 rounded border bg-card px-2 text-sm" value={companyId} onChange={(e) => { setCompanyId(e.target.value); setUnitId(""); setAreaId(""); }}>
               <option value="">{t("allCompanies")}</option>
               {ref.companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -94,8 +110,8 @@ function Panel() {
               <option value="">{t("area")}: {t("allTypes")}</option>
               {ref.areas.filter((a) => (!unitId || a.management_unit_id === unitId) && inCompany(a.management_unit_id)).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
-          </div>
-        )}
+          </>}
+        </div>
       </div>
       <div className={me.isStaff ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-5" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-4"}>
         <Stat label={t("totalRisks")} value={visible.length} />

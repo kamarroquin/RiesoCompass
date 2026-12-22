@@ -15,16 +15,21 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAlertasRouteImport } from './routes/_authenticated/alertas'
+import { Route as AuthenticatedBddRoRouteImport } from './routes/_authenticated/bdd-ro'
 import { Route as AuthenticatedContrasenaRouteImport } from './routes/_authenticated/contrasena'
 import { Route as AuthenticatedControlesRouteImport } from './routes/_authenticated/controles'
 import { Route as AuthenticatedEventosRouteImport } from './routes/_authenticated/eventos'
 import { Route as AuthenticatedOrganizacionesRouteImport } from './routes/_authenticated/organizaciones'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedPlanesRouteImport } from './routes/_authenticated/planes'
+import { Route as AuthenticatedReportesIndexRouteImport } from './routes/_authenticated/reportes.index'
 import { Route as AuthenticatedReportesUpdateIdRouteImport } from './routes/_authenticated/reportes.$updateId'
 import { Route as AuthenticatedRiesgosIndexRouteImport } from './routes/_authenticated/riesgos.index'
 import { Route as AuthenticatedRiesgosRiskIdRouteImport } from './routes/_authenticated/riesgos.$riskId'
 import { Route as AuthenticatedRiesgosNuevoRouteImport } from './routes/_authenticated/riesgos.nuevo'
+import { Route as AuthenticatedTercerizadosIndexRouteImport } from './routes/_authenticated/tercerizados.index'
+import { Route as AuthenticatedTercerizadosEvaluationIdRouteImport } from './routes/_authenticated/tercerizados.$evaluationId'
+import { Route as AuthenticatedReportesMensualReportIdRouteImport } from './routes/_authenticated/reportes.mensual.$reportId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +58,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedAlertasRoute = AuthenticatedAlertasRouteImport.update({
   id: '/alertas',
   path: '/alertas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBddRoRoute = AuthenticatedBddRoRouteImport.update({
+  id: '/bdd-ro',
+  path: '/bdd-ro',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedContrasenaRoute = AuthenticatedContrasenaRouteImport.update({
@@ -86,6 +96,12 @@ const AuthenticatedPlanesRoute = AuthenticatedPlanesRouteImport.update({
   path: '/planes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReportesIndexRoute =
+  AuthenticatedReportesIndexRouteImport.update({
+    id: '/reportes/',
+    path: '/reportes/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReportesUpdateIdRoute =
   AuthenticatedReportesUpdateIdRouteImport.update({
     id: '/reportes/$updateId',
@@ -110,6 +126,24 @@ const AuthenticatedRiesgosNuevoRoute =
     path: '/riesgos/nuevo',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTercerizadosIndexRoute =
+  AuthenticatedTercerizadosIndexRouteImport.update({
+    id: '/tercerizados/',
+    path: '/tercerizados/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTercerizadosEvaluationIdRoute =
+  AuthenticatedTercerizadosEvaluationIdRouteImport.update({
+    id: '/tercerizados/$evaluationId',
+    path: '/tercerizados/$evaluationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReportesMensualReportIdRoute =
+  AuthenticatedReportesMensualReportIdRouteImport.update({
+    id: '/reportes/mensual/$reportId',
+    path: '/reportes/mensual/$reportId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/restablecer': typeof RestablecerRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/alertas': typeof AuthenticatedAlertasRoute
+  '/bdd-ro': typeof AuthenticatedBddRoRoute
   '/contrasena': typeof AuthenticatedContrasenaRoute
   '/controles': typeof AuthenticatedControlesRoute
   '/eventos': typeof AuthenticatedEventosRoute
@@ -126,7 +161,11 @@ export interface FileRoutesByFullPath {
   '/reportes/$updateId': typeof AuthenticatedReportesUpdateIdRoute
   '/riesgos/$riskId': typeof AuthenticatedRiesgosRiskIdRoute
   '/riesgos/nuevo': typeof AuthenticatedRiesgosNuevoRoute
+  '/tercerizados/$evaluationId': typeof AuthenticatedTercerizadosEvaluationIdRoute
+  '/reportes/': typeof AuthenticatedReportesIndexRoute
   '/riesgos/': typeof AuthenticatedRiesgosIndexRoute
+  '/tercerizados/': typeof AuthenticatedTercerizadosIndexRoute
+  '/reportes/mensual/$reportId': typeof AuthenticatedReportesMensualReportIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +173,7 @@ export interface FileRoutesByTo {
   '/restablecer': typeof RestablecerRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/alertas': typeof AuthenticatedAlertasRoute
+  '/bdd-ro': typeof AuthenticatedBddRoRoute
   '/contrasena': typeof AuthenticatedContrasenaRoute
   '/controles': typeof AuthenticatedControlesRoute
   '/eventos': typeof AuthenticatedEventosRoute
@@ -143,7 +183,11 @@ export interface FileRoutesByTo {
   '/reportes/$updateId': typeof AuthenticatedReportesUpdateIdRoute
   '/riesgos/$riskId': typeof AuthenticatedRiesgosRiskIdRoute
   '/riesgos/nuevo': typeof AuthenticatedRiesgosNuevoRoute
+  '/tercerizados/$evaluationId': typeof AuthenticatedTercerizadosEvaluationIdRoute
+  '/reportes': typeof AuthenticatedReportesIndexRoute
   '/riesgos': typeof AuthenticatedRiesgosIndexRoute
+  '/tercerizados': typeof AuthenticatedTercerizadosIndexRoute
+  '/reportes/mensual/$reportId': typeof AuthenticatedReportesMensualReportIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,6 +197,7 @@ export interface FileRoutesById {
   '/restablecer': typeof RestablecerRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/alertas': typeof AuthenticatedAlertasRoute
+  '/_authenticated/bdd-ro': typeof AuthenticatedBddRoRoute
   '/_authenticated/contrasena': typeof AuthenticatedContrasenaRoute
   '/_authenticated/controles': typeof AuthenticatedControlesRoute
   '/_authenticated/eventos': typeof AuthenticatedEventosRoute
@@ -162,7 +207,11 @@ export interface FileRoutesById {
   '/_authenticated/reportes/$updateId': typeof AuthenticatedReportesUpdateIdRoute
   '/_authenticated/riesgos/$riskId': typeof AuthenticatedRiesgosRiskIdRoute
   '/_authenticated/riesgos/nuevo': typeof AuthenticatedRiesgosNuevoRoute
+  '/_authenticated/tercerizados/$evaluationId': typeof AuthenticatedTercerizadosEvaluationIdRoute
+  '/_authenticated/reportes/': typeof AuthenticatedReportesIndexRoute
   '/_authenticated/riesgos/': typeof AuthenticatedRiesgosIndexRoute
+  '/_authenticated/tercerizados/': typeof AuthenticatedTercerizadosIndexRoute
+  '/_authenticated/reportes/mensual/$reportId': typeof AuthenticatedReportesMensualReportIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -172,6 +221,7 @@ export interface FileRouteTypes {
     | '/restablecer'
     | '/admin'
     | '/alertas'
+    | '/bdd-ro'
     | '/contrasena'
     | '/controles'
     | '/eventos'
@@ -181,7 +231,11 @@ export interface FileRouteTypes {
     | '/reportes/$updateId'
     | '/riesgos/$riskId'
     | '/riesgos/nuevo'
+    | '/tercerizados/$evaluationId'
+    | '/reportes/'
     | '/riesgos/'
+    | '/tercerizados/'
+    | '/reportes/mensual/$reportId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -189,6 +243,7 @@ export interface FileRouteTypes {
     | '/restablecer'
     | '/admin'
     | '/alertas'
+    | '/bdd-ro'
     | '/contrasena'
     | '/controles'
     | '/eventos'
@@ -198,7 +253,11 @@ export interface FileRouteTypes {
     | '/reportes/$updateId'
     | '/riesgos/$riskId'
     | '/riesgos/nuevo'
+    | '/tercerizados/$evaluationId'
+    | '/reportes'
     | '/riesgos'
+    | '/tercerizados'
+    | '/reportes/mensual/$reportId'
   id:
     | '__root__'
     | '/'
@@ -207,6 +266,7 @@ export interface FileRouteTypes {
     | '/restablecer'
     | '/_authenticated/admin'
     | '/_authenticated/alertas'
+    | '/_authenticated/bdd-ro'
     | '/_authenticated/contrasena'
     | '/_authenticated/controles'
     | '/_authenticated/eventos'
@@ -216,7 +276,11 @@ export interface FileRouteTypes {
     | '/_authenticated/reportes/$updateId'
     | '/_authenticated/riesgos/$riskId'
     | '/_authenticated/riesgos/nuevo'
+    | '/_authenticated/tercerizados/$evaluationId'
+    | '/_authenticated/reportes/'
     | '/_authenticated/riesgos/'
+    | '/_authenticated/tercerizados/'
+    | '/_authenticated/reportes/mensual/$reportId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -270,6 +334,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAlertasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/bdd-ro': {
+      id: '/_authenticated/bdd-ro'
+      path: '/bdd-ro'
+      fullPath: '/bdd-ro'
+      preLoaderRoute: typeof AuthenticatedBddRoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/contrasena': {
       id: '/_authenticated/contrasena'
       path: '/contrasena'
@@ -312,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlanesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reportes/': {
+      id: '/_authenticated/reportes/'
+      path: '/reportes'
+      fullPath: '/reportes/'
+      preLoaderRoute: typeof AuthenticatedReportesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reportes/$updateId': {
       id: '/_authenticated/reportes/$updateId'
       path: '/reportes/$updateId'
@@ -340,12 +418,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRiesgosNuevoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tercerizados/': {
+      id: '/_authenticated/tercerizados/'
+      path: '/tercerizados'
+      fullPath: '/tercerizados/'
+      preLoaderRoute: typeof AuthenticatedTercerizadosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tercerizados/$evaluationId': {
+      id: '/_authenticated/tercerizados/$evaluationId'
+      path: '/tercerizados/$evaluationId'
+      fullPath: '/tercerizados/$evaluationId'
+      preLoaderRoute: typeof AuthenticatedTercerizadosEvaluationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reportes/mensual/$reportId': {
+      id: '/_authenticated/reportes/mensual/$reportId'
+      path: '/reportes/mensual/$reportId'
+      fullPath: '/reportes/mensual/$reportId'
+      preLoaderRoute: typeof AuthenticatedReportesMensualReportIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAlertasRoute: typeof AuthenticatedAlertasRoute
+  AuthenticatedBddRoRoute: typeof AuthenticatedBddRoRoute
   AuthenticatedContrasenaRoute: typeof AuthenticatedContrasenaRoute
   AuthenticatedControlesRoute: typeof AuthenticatedControlesRoute
   AuthenticatedEventosRoute: typeof AuthenticatedEventosRoute
@@ -355,12 +455,17 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportesUpdateIdRoute: typeof AuthenticatedReportesUpdateIdRoute
   AuthenticatedRiesgosRiskIdRoute: typeof AuthenticatedRiesgosRiskIdRoute
   AuthenticatedRiesgosNuevoRoute: typeof AuthenticatedRiesgosNuevoRoute
+  AuthenticatedTercerizadosEvaluationIdRoute: typeof AuthenticatedTercerizadosEvaluationIdRoute
+  AuthenticatedReportesIndexRoute: typeof AuthenticatedReportesIndexRoute
   AuthenticatedRiesgosIndexRoute: typeof AuthenticatedRiesgosIndexRoute
+  AuthenticatedTercerizadosIndexRoute: typeof AuthenticatedTercerizadosIndexRoute
+  AuthenticatedReportesMensualReportIdRoute: typeof AuthenticatedReportesMensualReportIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAlertasRoute: AuthenticatedAlertasRoute,
+  AuthenticatedBddRoRoute: AuthenticatedBddRoRoute,
   AuthenticatedContrasenaRoute: AuthenticatedContrasenaRoute,
   AuthenticatedControlesRoute: AuthenticatedControlesRoute,
   AuthenticatedEventosRoute: AuthenticatedEventosRoute,
@@ -370,7 +475,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportesUpdateIdRoute: AuthenticatedReportesUpdateIdRoute,
   AuthenticatedRiesgosRiskIdRoute: AuthenticatedRiesgosRiskIdRoute,
   AuthenticatedRiesgosNuevoRoute: AuthenticatedRiesgosNuevoRoute,
+  AuthenticatedTercerizadosEvaluationIdRoute:
+    AuthenticatedTercerizadosEvaluationIdRoute,
+  AuthenticatedReportesIndexRoute: AuthenticatedReportesIndexRoute,
   AuthenticatedRiesgosIndexRoute: AuthenticatedRiesgosIndexRoute,
+  AuthenticatedTercerizadosIndexRoute: AuthenticatedTercerizadosIndexRoute,
+  AuthenticatedReportesMensualReportIdRoute:
+    AuthenticatedReportesMensualReportIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

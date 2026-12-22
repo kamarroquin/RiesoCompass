@@ -23,7 +23,7 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 const sel = "h-9 max-w-48 rounded border bg-card px-2 text-sm";
 
 export const Route = createFileRoute("/_authenticated/riesgos/")({
-  head: () => ({ meta: [{ title: "Matriz de riesgos — Riesgo Operacional" }, { name: "description", content: "Matriz de riesgos por gerencia, departamento y procedimiento." }, { property: "og:title", content: "Matriz de riesgos" }, { property: "og:description", content: "Matriz de riesgos por gerencia, departamento y procedimiento." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Matriz de riesgos — PRISMA Risk CHN" }, { name: "description", content: "Matriz de riesgos por gerencia, departamento y procedimiento." }, { property: "og:title", content: "Matriz de riesgos" }, { property: "og:description", content: "Matriz de riesgos por gerencia, departamento y procedimiento." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   validateSearch: (s: Record<string, unknown>): Search => ({
     company: str(s["company"]), unit: str(s["unit"]), area: str(s["area"]), type: str(s["type"]), level1: str(s["level1"]), factor: str(s["factor"]),
     archived: s["archived"] === true || s["archived"] === "true" ? true : undefined,

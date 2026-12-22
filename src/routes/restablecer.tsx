@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ChangePassword } from "@/components/account/ChangePassword";
+import { PrismaMark } from "@/components/brand/PrismaBrand";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/restablecer")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Crear contraseña — Riesgo Operacional" }, { name: "description", content: "Cree o recupere la contraseña de su cuenta con el enlace del administrador." }, { property: "og:title", content: "Crear contraseña" }, { property: "og:description", content: "Cree o recupere la contraseña de su cuenta con el enlace del administrador." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Crear contraseña — PRISMA Risk CHN" }, { name: "description", content: "Cree o recupere la contraseña de su cuenta con el enlace del administrador." }, { property: "og:title", content: "Crear contraseña" }, { property: "og:description", content: "Cree o recupere la contraseña de su cuenta con el enlace del administrador." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: Reset,
 });
 
@@ -43,7 +44,7 @@ function Reset() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-sm space-y-6" data-testid="reset-page">
-        <p className="text-sm uppercase tracking-widest text-muted-foreground">{t("appName")}</p>
+        <div className="flex items-center gap-3"><PrismaMark className="h-10" /><div><p className="font-semibold">{t("appName")}</p><p className="text-sm text-muted-foreground">{t("brandDescriptor")}</p></div></div>
         {state === "ready" && <ChangePassword title={t("setPassword")} onDone={() => void navigate({ to: "/panel", replace: true })} />}
         {state === "invalid" && (
           <div className="space-y-4">

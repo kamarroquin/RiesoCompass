@@ -13,7 +13,7 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 const sel = "h-9 rounded border bg-card px-2";
 
 export const Route = createFileRoute("/_authenticated/planes")({
-  head: () => ({ meta: [{ title: "Planes de acción — Riesgo Operacional" }, { name: "description", content: "Planes de acción de los riesgos, con responsable, fecha límite y estado." }, { property: "og:title", content: "Planes de acción" }, { property: "og:description", content: "Planes de acción de los riesgos, con responsable, fecha límite y estado." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Planes de acción — PRISMA Risk CHN" }, { name: "description", content: "Planes de acción de los riesgos, con responsable, fecha límite y estado." }, { property: "og:title", content: "Planes de acción" }, { property: "og:description", content: "Planes de acción de los riesgos, con responsable, fecha límite y estado." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   validateSearch: (s: Record<string, unknown>): Search => ({
     status: str(s["status"]), overdue: s["overdue"] === true || s["overdue"] === "true" ? true : undefined,
     area: str(s["area"]), responsible: str(s["responsible"]), risk: str(s["risk"]),

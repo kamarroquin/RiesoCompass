@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Saves the database and the evidence files together: deploy/bin/backup DIR
+# The database goes first: a file uploaded meanwhile is then an extra object, never a record without its file.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [ -z "${COMPOSE:-}" ]; then
+  engine=podman; command -v podman >/dev/null 2>&1 || engine=docker
+  COMPOSE="$engine compose -f deploy/compose.yaml --env-file deploy/stack.env"
+fi
+dir="${1:?usage: backup DIR}/riesgo-$(date +%F-%H%M)"
+umask 077
+mkdir -p "$dir"
+$COMPOSE exec -T db pg_dump -U supabase_admin -Fc postgres > "$dir/db.dump"
+$COMPOSE exec -T db pg_restore -l < "$dir/db.dump" > /dev/null
+$COMPOSE run --rm -T --no-deps --entrypoint sh storage -c 'tar czf - -C /var/lib/storage .' > "$dir/storage.tgz"
+tar tzf "$dir/storage.tgz" > /dev/null
+(cd "$dir" && sha256sum db.dump storage.tgz > SHA256SUMS)
+ls -lh "$dir"
+echo "Copy this folder and deploy/stack.env to another machine."

@@ -11,11 +11,11 @@ import { ALERT_KINDS, alertKind, matchesAlert, matchesStatus, matchesType, match
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 const sel = "h-9 max-w-64 rounded border bg-card px-2 text-sm";
-const KIND_LABEL: Record<AlertKind, TKey> = { event: "alertEvent", submitted: "alertSubmitted", assigned: "alertAssigned", action_plan: "alertPlan", matrix_update: "alertMatrixUpdate", change: "alertChange" };
+const KIND_LABEL: Record<AlertKind, TKey> = { event: "alertEvent", submitted: "alertSubmitted", assigned: "alertAssigned", action_plan: "alertPlan", matrix_update: "alertMatrixUpdate", ro_report: "roNav", change: "alertChange" };
 const PAGE = 100;
 
 export const Route = createFileRoute("/_authenticated/alertas")({
-  head: () => ({ meta: [{ title: "Alertas — Riesgo Operacional" }, { name: "description", content: "Eventos y cambios en tus riesgos." }, { property: "og:title", content: "Alertas" }, { property: "og:description", content: "Eventos y cambios en tus riesgos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Alertas — PRISMA Risk CHN" }, { name: "description", content: "Eventos y cambios en tus riesgos." }, { property: "og:title", content: "Alertas" }, { property: "og:description", content: "Eventos y cambios en tus riesgos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   validateSearch: (s: Record<string, unknown>): AlertFilter => ({ status: str(s["status"]), type: str(s["type"]), unit: str(s["unit"]) }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(notificationsQuery), context.queryClient.ensureQueryData(refQuery)]),
   component: Alerts,
@@ -100,6 +100,7 @@ function Alerts() {
               {n.risk_id && n.kind === "action_plan" && <Button asChild size="sm" variant="outline"><Link to="/planes" search={{ risk: n.risk_id }}>{t("open")}</Link></Button>}
               {n.risk_id && n.kind !== "action_plan" && <Button asChild size="sm" variant="outline"><Link to="/riesgos/$riskId" params={{ riskId: n.risk_id }}>{t("open")}</Link></Button>}
               {n.matrix_update_id && <Button asChild size="sm" variant="outline"><Link to="/reportes/$updateId" params={{ updateId: n.matrix_update_id }}>{t("open")}</Link></Button>}
+              {n.ro_report_id && <Button asChild size="sm" variant="outline"><Link to="/reportes/mensual/$reportId" params={{ reportId: n.ro_report_id }}>{t("open")}</Link></Button>}
               {!n.risk_id && n.event_id && <Button asChild size="sm" variant="outline"><Link to="/eventos" search={{ focus: n.event_id }}>{t("open")}</Link></Button>}
               {!n.read && !n.archived_at && <Button size="sm" variant="ghost" disabled={busy} onClick={() => update([n.id], { read: true })}>{t("markRead")}</Button>}
               {n.archived_at

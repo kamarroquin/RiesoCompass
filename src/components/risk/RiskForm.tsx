@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Archive, ArchiveRestore, Link2, Pencil, Plus, Undo2, Unlink } from "lucide-react";
@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LevelBadge } from "./LevelBadge";
 import { ControlDialog, ControlStats, controlError, draftFields, emptyDraft, toDraft, type ControlDraft } from "@/components/controls/ControlEditor";
+import { PendingEvidence, useUploading } from "@/components/evidence/Evidence";
 import { useI18n } from "@/lib/i18n";
 import { controlsQuery, risksQuery, type CatalogControl, type RefData } from "@/lib/queries";
 import { areaUnit, catalogLabels, codeName, eventTypePath, normName, procUnit } from "@/lib/catalogs";
@@ -38,7 +39,7 @@ export function RiskForm({ risk, me, ref, prefill, onCreated, hasPlan = false, l
   /** Another analyst has this risk: it is shown read-only (the database refuses the changes too). */
   locked?: boolean;
   /** Monthly report: the owner changes any risk of their department with a reason; the form hands the change over instead of saving it. */
-  stage?: { onStage: (change: StagedChange) => void; onCancel: () => void };
+  stage?: { onStage: (change: StagedChange) => void; onCancel: () => void; /** Reopening a change: its reason and the new controls it adds. */ reason?: string; drafts?: Array<Record<string, unknown>> };
   /** Review of a monthly report: the risk is shown as the owner sent it, and Risk only validates it or sends it back. */
   review?: { note: string; onDecide: (decision: "validar" | "devolver", note: string) => Promise<void>; onBack: () => void };
   /** Runs after a new risk is inserted, before navigating to it. */
@@ -46,6 +47,8 @@ export function RiskForm({ risk, me, ref, prefill, onCreated, hasPlan = false, l
 }) {
   const { t, loc } = useI18n();
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const qc = useQueryClient();
   const [areaId, setAreaId] = // A risk imported without a department stays without one until someone picks it.
     useState(risk ? (risk.area_id ?? "") : (prefill?.area_id ?? me.profile?.area_id ?? (me.isStaff ? ref.areas.find((a) => a.active)?.id : null) ?? ""));
@@ -75,12 +78,13 @@ export function RiskForm({ risk, me, ref, prefill, onCreated, hasPlan = false, l
   const [impacts, setImpacts] = useState<Record<string, number>>(asImpacts(risk?.impacts));
   // Controls are a shared catalog: the risk keeps links to saved controls, plus new ones that are created when the risk is saved.
   const [linkIds, setLinkIds] = useState<string[]>((risk?.controls ?? []).map((c) => c.id));
-  const [newControls, setNewControls] = useState<ControlDraft[]>([]);
+  const [newControls, setNewControls] = useState<ControlDraft[]>(() => (stage?.drafts ?? []).map((d) => toDraft(d as unknown as Tables<"controls">)));
   const [editing, setEditing] = useState<{ saved: CatalogControl } | { draft: number | null } | null>(null);
   const [linkQ, setLinkQ] = useState("");
   const [linking, setLinking] = useState(false);
   const { data: catalog } = useQuery(controlsQuery);
-  const [reason, setReason] = useState(review?.note ?? "");
+  const [reason, setReason] = useState(review?.note ?? stage?.reason ?? "");
+  const uploading = useUploading();
   const [busy, setBusy] = useState(false);
 
   const canEdit = !review && !locked && (me.isStaff || !risk || risk.status === "borrador" || !!stage);
@@ -169,6 +173,7 @@ export function RiskForm({ risk, me, ref, prefill, onCreated, hasPlan = false, l
     if (keepsDraft ? !canKeepDraft(text) : !text.risk.trim()) { toast.error(t(keepsDraft ? "draftNeedsText" : "riskTextRequired")); return; }
     if (noDepartment) { toast.error(t("ownerNoDepartment")); return; }
     if (!areaId) { toast.error(t("areaRequired")); return; }
+    if (uploading) { toast.error(t("evWait")); return; }
     if (needsReason && !reason.trim()) { toast.error(t("reasonRequired")); return; }
     // 0 is "No aplica": a risk is submitted or validated only with at least one dimension rated.
     if ((action === "submit" || action === "validate") && !scale.dimensions.some((d) => d.active && (impacts[d.id] ?? 0) > 0)) { toast.error(t("rateOneImpact")); return; }
@@ -208,7 +213,12 @@ export function RiskForm({ risk, me, ref, prefill, onCreated, hasPlan = false, l
       await qc.invalidateQueries();
       toast.success(t("saved"));
       setReason("");
-      if (!risk) navigate({ to: "/riesgos/$riskId", params: { riskId: id } });
+      // Someone who came from an alert, an event, a report or a filtered list goes back there, with its filters.
+      if (action === "draft" || action === "submit" || onCreated) {
+        if (canGoBack) router.history.back();
+        else if (onCreated || risk) void navigate({ to: "/panel" });
+        else void navigate({ to: "/riesgos/$riskId", params: { riskId: id } });
+      } else if (!risk) void navigate({ to: "/riesgos/$riskId", params: { riskId: id } });
     } catch (e) {
       toast.error(controlError(e instanceof Error ? e.message : "Error", t));
     } finally {
@@ -506,6 +516,7 @@ export function RiskForm({ risk, me, ref, prefill, onCreated, hasPlan = false, l
             <Textarea id="reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
           </div>
         )}
+        {risk && !stage && !review && !locked && !risk.archived_at && <PendingEvidence target={{ kind: "risk", id: risk.id, purpose: "change" }} movement="risk_change" />}
         {stage && <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => save("save")}>{t("applyChange")}</Button>
           <Button variant="ghost" onClick={stage.onCancel}>{t("cancel")}</Button>

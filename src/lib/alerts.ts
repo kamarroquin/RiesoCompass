@@ -1,5 +1,5 @@
 // Filters of the alerts page. An alert is unread, read or archived; archiving only hides it for its user.
-export const ALERT_KINDS = ["event", "submitted", "assigned", "action_plan", "matrix_update", "change"] as const;
+export const ALERT_KINDS = ["event", "submitted", "assigned", "action_plan", "matrix_update", "ro_report", "change"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 /** Kinds the page has no name for are shown as changes to a risk. */
 /** The owner's copy of a monthly report ("matrix_update_sent") is listed with the monthly reports. */

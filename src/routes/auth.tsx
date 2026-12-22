@@ -1,6 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { cellLevel, levelDef } from "@/lib/scoring";
-import { DEFAULT_SCALE } from "@/lib/scale-default";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -8,15 +6,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PrismaMark } from "@/components/brand/PrismaBrand";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Iniciar sesión — Riesgo Operacional" },
-      { name: "description", content: "Accede a la matriz de riesgos operacionales." },
-      { property: "og:title", content: "Iniciar sesión — Riesgo Operacional" },
-      { property: "og:description", content: "Accede a la matriz de riesgos operacionales." },
+      { title: "Iniciar sesión — PRISMA Risk CHN" },
+      { name: "description", content: "Acceso a PRISMA Risk CHN, gestión integral de riesgos." },
+      { property: "og:title", content: "Iniciar sesión — PRISMA Risk CHN" },
+      { property: "og:description", content: "Acceso a PRISMA Risk CHN, gestión integral de riesgos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -46,27 +45,30 @@ function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <p className="text-sm uppercase tracking-widest opacity-70">{t("appName")}</p>
+    <div className="relative grid min-h-screen content-start overflow-hidden bg-primary text-primary-foreground lg:content-stretch lg:grid-cols-[1.15fr_1fr]">
+      {/* The mark's own facets, oversized and cropped, as the page's only ornament. */}
+      <PrismaMark inverse className="pointer-events-none absolute -bottom-[22vh] -left-[14vh] h-[95vh] max-w-none opacity-[0.07]" />
+      <section className="relative flex flex-col gap-8 px-6 pb-2 pt-8 lg:justify-between lg:p-14">
+        <p className="hidden text-sm text-primary-foreground/80 lg:block">{t("bankName")}</p>
         <div>
-          <h1 className="text-5xl leading-tight">{t("tagline")}</h1>
-          <div className="mt-8 grid w-64 grid-cols-5 gap-1">
-            {Array.from({ length: 25 }, (_, k) => {
-              // The bank's grid: probability on the vertical axis, severity on the horizontal one.
-              const sev = (k % 5) + 1, prob = 5 - Math.floor(k / 5);
-              return <div key={k} className="aspect-square rounded-sm" style={{ backgroundColor: levelDef(DEFAULT_SCALE, cellLevel(DEFAULT_SCALE, prob, sev)).color }} />;
-            })}
+          <div className="flex items-center gap-4 lg:block">
+            <PrismaMark inverse className="h-14 lg:h-32" />
+            <div className="lg:mt-8">
+              <h1 className="text-2xl leading-tight lg:text-5xl">{t("appName")}</h1>
+              <p className="text-primary-foreground/85 lg:mt-2 lg:text-xl">{t("brandDescriptor")}</p>
+            </div>
           </div>
+          <p className="mt-8 hidden max-w-md border-l-2 border-brand-gold pl-4 text-lg lg:block">{t("brandSlogan")}</p>
+          <p className="mt-4 hidden max-w-md text-sm text-primary-foreground/75 lg:block">{t("brandConcept")}</p>
         </div>
-        <p className="text-xs opacity-60">ISO 31000 · COSO ERM · Basilea</p>
-      </div>
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-6">
-          <div className="flex justify-end">
-            <Button variant="ghost" size="sm" onClick={() => setLang(lang === "es" ? "en" : "es")}>{lang === "es" ? "English" : "Español"}</Button>
+        <p className="hidden text-sm text-primary-foreground/80 lg:block">{t("bankUnit")}</p>
+      </section>
+      <section className="relative flex items-start justify-center p-6 lg:items-center">
+        <div className="w-full max-w-md space-y-6 rounded-lg bg-card p-6 text-card-foreground shadow-xl sm:p-10">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl">{t("signIn")}</h2>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setLang(lang === "es" ? "en" : "es")}>{lang === "es" ? "English" : "Español"}</Button>
           </div>
-          <h2 className="text-3xl">{t("signIn")}</h2>
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="email">{t("email")}</Label><Input id="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
             <div className="space-y-1.5"><Label htmlFor="password">{t("password")}</Label><Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
@@ -74,7 +76,7 @@ function AuthPage() {
           </form>
           <p className="text-sm text-muted-foreground" data-testid="no-self-signup">{t("noSelfSignup")}</p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
