@@ -1,0 +1,258 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795887232677,
+      "tag": "0000_risk_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795891472224,
+      "tag": "0001_restrict_areas_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795891557919,
+      "tag": "0002_restrict_reference_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795892073421,
+      "tag": "0003_multi_tenant_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795894461433,
+      "tag": "0004_risk_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796062310340,
+      "tag": "0005_auto_join_sample_org",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796062383825,
+      "tag": "0006_sample_org_members_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797271280991,
+      "tag": "0007_signup_owner_and_private_sample_org",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797271384201,
+      "tag": "0008_invitations_and_readonly_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797271420301,
+      "tag": "0009_tamper_proof_risk_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797424803500,
+      "tag": "0010_events_register",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797429271360,
+      "tag": "0011_risk_history_details_and_save_risk",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797431118188,
+      "tag": "0012_action_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797436150867,
+      "tag": "0013_bank_catalogs_and_risk_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797453701495,
+      "tag": "0014_analyst_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797453807356,
+      "tag": "0015_home_org_analyst_assignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797455485024,
+      "tag": "0016_app_settings_members_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797456988018,
+      "tag": "0017_controls_without_single_risk",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797457428725,
+      "tag": "0018_bank_scoring_method",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797541337438,
+      "tag": "0019_risks_without_department",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797542203852,
+      "tag": "0020_matrix_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797543168580,
+      "tag": "0021_catalog_import_timeout",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797543775256,
+      "tag": "0022_matrix_import_link_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797620403120,
+      "tag": "0023_equal_risk_procedures",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797620667174,
+      "tag": "0024_preserve_unmapped_risk_procedures",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797620817378,
+      "tag": "0025_audit_draft_procedure_changes",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797676806266,
+      "tag": "0026_bank_feedback_dec19",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797677443123,
+      "tag": "0027_procedures_without_unit",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797677760060,
+      "tag": "0028_password_change_never_blocks",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797677829618,
+      "tag": "0029_password_trigger_diagnostic_off",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797677876820,
+      "tag": "0030_password_trigger_back_on",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797680196104,
+      "tag": "0031_procedure_null_matching_and_expired_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797876782871,
+      "tag": "0032_methods_and_monthly_report",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797876874769,
+      "tag": "0033_events_plan_stages_procedures_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797882243151,
+      "tag": "0034_matrix_update_review_and_event_link_assignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797882270136,
+      "tag": "0035_event_report_drafts",
+      "breakpoints": true
+    }
+  ]
+}

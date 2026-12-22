@@ -1,0 +1,1 @@
+drop trigger if exists on_auth_user_password_changed on auth.users;
